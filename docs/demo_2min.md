@@ -10,8 +10,10 @@ The walkthrough page runs the prototype live on one benchmark case: **Apex Indus
 2. Start the page: `make demo-site` (same as `streamlit run app/demo_app.py`). It opens at http://localhost:8501.
 3. In the browser: full screen, zoom to 110-125% so the back row can read it, and leave the left sidebar open
    (it shows the six steps).
-4. Click **Reset walkthrough** in the sidebar. The page now shows only step 1.
-5. Rehearse once with a timer, then **Reset walkthrough** again before presenting.
+4. Run `make demo-claude` once (about 20-40 s). It runs step 4 with Claude via `claude -p` and caches the result,
+   so the 'Same step with Claude' panel in step 4 opens instantly. Optional; skip it if you won't show that panel.
+5. Click **Reset walkthrough** in the sidebar. The page now shows only step 1.
+6. Rehearse once with a timer, then **Reset walkthrough** again before presenting.
 
 Backup if the page fails: `python demo.py` in a terminal (same case, text only), or the deck's walkthrough slide.
 
@@ -63,4 +65,5 @@ memory. Only human decisions write to it."
 - *Where is the reinforcement learning?* In step 6: each analyst accept or reject is a reward that updates a Beta posterior
   per cause (a Bernoulli bandit). It only changes the order in which the agent tests causes, never a status.
 - *Why not let the LLM compute?* Code can be validated and replayed; a model's arithmetic cannot. The LLM backends use the
-  same interfaces and are switched on with an API key.
+  same interfaces and run through `claude -p` on a Claude login. Step 4 has a 'Same step with Claude' panel showing a
+  real run on this case: same cause as the rule policy, 5 model calls, about 20 seconds.

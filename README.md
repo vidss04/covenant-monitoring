@@ -39,18 +39,20 @@ as designed on every seeded failure type. See report Section 10.
 ```bash
 pip install -r requirements.txt
 make data      # regenerate synthetic borrowers, PDFs, XBRL facts, answer key  (python -m datagen.generate)
-make test      # 54 unit tests: engine vs answer key, version resolution, injection, authority gate, audit chain, memory
+make test      # 56 unit tests: engine vs answer key, version resolution, injection, authority gate, audit chain, memory
 make eval      # full evaluation -> results/metrics.json, results/eval_report.md, results/figures/*.png
 make demo      # scripted terminal demo (4 scenes)
 make app       # Streamlit approval screen  (streamlit run app/approval_app.py)
 make demo-site # two-minute walkthrough page for one case (streamlit run app/demo_app.py); script in docs/demo_2min.md
 ```
 
-Optional LLM backends (set `ANTHROPIC_API_KEY`):
+Optional LLM backends. By default they call the Claude Code CLI (`claude -p`, structured JSON output, all tools off),
+so a Claude login is enough; set `COV_LLM_TRANSPORT=anthropic_sdk` and `ANTHROPIC_API_KEY` to use the API instead.
 
 ```bash
-python -m eval.llm_baseline     # single-prompt LLM baseline + Claude ReAct investigator on the same tools
-# config/settings.json: "agent.backend": "claude", "extraction.backend": "claude"
+make demo-claude                # Claude investigator on the demo case (Apex Q3 2025), cached for the walkthrough page
+python -m eval.llm_baseline     # single-prompt LLM baseline + Claude investigator on all 32 periods
+# config/settings.json: "agent.backend": "claude", "extraction.backend": "claude", "agent.llm_transport"
 ```
 
 ## Repository map

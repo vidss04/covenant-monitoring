@@ -223,7 +223,7 @@ stat(s, 3.8, 1.6, 2.8, "13", "seeded case types, plus 15 clean quarters");
 stat(s, 6.8, 1.6, 2.8, "47", "labelled multi-hop definition questions");
 stat(s, 9.8, 1.6, 2.8, "0", "metrics that ask an LLM to grade an LLM");
 bullets(s, ["Answer key computed by separate code from the engine; every system metric read from the audit log",
-  "Baselines: trust the certificate · spreadsheet with a stale definitions summary · chunk retrieval (TF-IDF top-3) · single-prompt LLM (coded, not yet run: no API access in our build environment)",
+  "Baselines: trust the certificate · spreadsheet with a stale definitions summary · chunk retrieval (TF-IDF top-3) · single-prompt LLM (coded, runs via claude -p; not yet run on the benchmark)",
   "Borrower memory: all 32 periods replayed in calendar order, with and without memory; reviewer and analyst simulated from the gold graph and the answer key",
   "Data is synthetic, written in EDGAR Exhibit-10 structure; 9 real EDGAR agreements read as a check"], { x: 0.8, y: 3.85, w: 11.8, h: 2.95, fontSize: 15 });
 s.addNotes("Be upfront that the benchmark is synthetic and why. Seeded cases: over-cap, not-permitted add-back, arithmetic error, restatement, statement/certificate conflict, stale threshold, missing page, undatable amendment, unit change, two injections, tight, breach.");
@@ -360,7 +360,7 @@ s.addNotes("Integration points: data room / email intake, document repository, m
 s = slide("CONTENT", "Close");
 T(s, "What this does not show yet");
 const lim = [["Synthetic, templated documents", "Extraction and graph scores are near-perfect by construction and will fall on real filings"],
-  ["LLM backends unevaluated", "Claude extractor, graph builder, investigator and single-prompt baseline are coded and switch on with an API key"],
+  ["LLM backends unevaluated", "All run via claude -p; only the Claude investigator has been tried, on one case (same cause as the rule policy)"],
   ["No analyst timing", "We count decisions, not minutes; the timing protocol is ready"],
   ["Small sample, simulated people", "32 quarters; memory replay uses a simulated reviewer and analyst; 7 investigations are too few for the bandit to learn much"],
   ["Closed set of causes", "A novel cause returns as unresolved, which is safe but needs a person"],

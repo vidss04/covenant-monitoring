@@ -59,3 +59,72 @@ class ClaudeInvestigator:
         except BudgetExceeded:
             return [{"component": "*", "cause": "unresolved", "citations": [],
                      "explanation": f"step budget of {tb.budget} exhausted"}]
+
+
+CLI_SYSTEM = SYSTEM + (
+    " You work one step at a time. Each reply chooses exactly one action: a tool name with its args, or "
+    "submit_findings with the findings. Tool results so far are given to you as JSON. Tools: "
+    + "; ".join(f"{t['name']}: {t['description']} args {json.dumps(t['input_schema'].get('properties', {}))}"
+                for t in TOOL_SPECS if t["name"] != "submit_findings")
+    + ". Do not repeat a call whose result you already have."
+)
+
+ACTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "action": {"type": "string", "enum": [t["name"] for t in TOOL_SPECS]},
+        "args": {"type": "object", "properties": {"name": {"type": "string"}, "field": {"type": "string"},
+                                                  "component": {"type": "string"}}},
+        "reason": {"type": "string", "description": "One short sentence: why this action."},
+        "findings": {"type": "array", "items": {"type": "object", "properties": {
+            "component": {"type": "string"}, "cause": {"type": "string", "enum": CAUSES},
+            "explanation": {"type": "string"}, "citations": {"type": "array", "items": {"type": "string"}}},
+            "required": ["component", "cause"]}},
+    },
+    "required": ["action", "reason"],
+}
+
+
+class ClaudeCLIInvestigator:
+    """ReAct policy through `claude -p` (no API key). Each step is one stateless CLI call that sees the task, the
+    tool results so far (typed JSON only) and the memory brief, and returns one JSON action. The Toolbox enforces the
+    step budget and is read-only; causes outside the closed set are rejected in code."""
+    name = "claude_cli"
+
+    def investigate(self, tb):
+        brief = tb.ctx.get("memory_brief")
+        history, reasons = [], []
+        try:
+            for _ in range(tb.budget + 3):  # hard cap on model calls, even if every call has bad arguments
+                user = ("Investigate the discrepancies for this test period. Start with list_discrepancies.\n"
+                        + (f"Borrower memory (analyst decisions only): {json.dumps(brief)}\n" if brief else "")
+                        + f"Tool results so far: {json.dumps(history, default=str)}\n"
+                        + f"Steps used: {len(tb.trace)} of {tb.budget}. Choose the next action.")
+                a = llm.cli_structured("agent_step", CLI_SYSTEM, user, ACTION_SCHEMA)
+                reasons.append(a.get("reason", ""))
+                if a["action"] == "submit_findings":
+                    out = []
+                    for f in a.get("findings") or []:
+                        if f.get("cause") not in CAUSES:
+                            f = {**f, "cause": "unresolved", "explanation": f"invalid cause {f.get('cause')!r}"}
+                        out.append(f)
+                    tb.trace.append({"step": len(tb.trace) + 1, "tool": "submit_findings", "args": {"findings": out},
+                                     "reason": a.get("reason", "")})
+                    return out or [{"component": "*", "cause": "unresolved", "citations": [],
+                                    "explanation": "agent submitted no findings"}]
+                fn = getattr(tb, a["action"], None)
+                args = {k: v for k, v in (a.get("args") or {}).items() if v not in (None, "")}
+                try:
+                    res = fn(**args)
+                except BudgetExceeded:
+                    raise
+                except Exception as e:  # bad arguments: report back to the model, don't crash the run
+                    res = {"error": f"{type(e).__name__}: {e}"}
+                if tb.trace and tb.trace[-1]["tool"] == a["action"]:
+                    tb.trace[-1]["reason"] = a.get("reason", "")
+                history.append({"tool": a["action"], "args": args, "result": res})
+            return [{"component": "*", "cause": "unresolved", "citations": [],
+                     "explanation": "agent did not submit findings within the call limit"}]
+        except BudgetExceeded:
+            return [{"component": "*", "cause": "unresolved", "citations": [],
+                     "explanation": f"step budget of {tb.budget} exhausted"}]

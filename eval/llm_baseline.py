@@ -1,7 +1,8 @@
 """Baseline B3 (proposal section 6): a single prompt asks an LLM to judge compliance directly from
-the agreement text and the certificate text. Requires ANTHROPIC_API_KEY.
+the agreement text and the certificate text. Runs through `claude -p` (Claude Code login, the default
+transport) or the Anthropic SDK (COV_LLM_TRANSPORT=anthropic_sdk with ANTHROPIC_API_KEY).
 
-    ANTHROPIC_API_KEY=... python -m eval.llm_baseline           # writes results/llm_baseline.json
+    python -m eval.llm_baseline           # writes results/llm_baseline.json
 
 Also runs the full pipeline with the Claude investigator (same tools as the rule investigator) so the
 two agent policies can be compared on identical inputs.
@@ -13,7 +14,7 @@ import warnings
 warnings.filterwarnings("ignore")
 
 from cov import llm
-from cov.agent_llm import ClaudeInvestigator
+from cov.agent import get_investigator
 from cov.common import DATA, RESULTS
 from cov.extract import pdf_pages_plumber
 from cov.pipeline import Monitor
@@ -44,7 +45,7 @@ def _save(path, obj):
 
 def main():
     if not llm.available():
-        sys.exit("Set ANTHROPIC_API_KEY to run the LLM baselines.")
+        sys.exit("Install the claude CLI and log in, or set COV_LLM_TRANSPORT=anthropic_sdk and ANTHROPIC_API_KEY.")
     RESULTS.mkdir(exist_ok=True)
     out_path = RESULTS / "llm_baseline.json"
     state = json.loads(out_path.read_text()) if out_path.exists() else {}
@@ -53,10 +54,11 @@ def main():
     state["claude_agent"] = [r for r in state.get("claude_agent", []) if r.get("status") != "ERROR"]
     done_sp = {(r["borrower"], r["period"]) for r in state["single_prompt"]}
     done_ag = {(r["borrower"], r["period"]) for r in state["claude_agent"]}
-    try:  # fail fast on a bad key instead of recording 64 errors
-        llm.call("auth_check", messages=[{"role": "user", "content": "Reply OK."}], max_tokens=5)
+    try:  # fail fast on a bad login or key instead of recording 64 errors
+        llm.forced_tool("auth_check", "Reply with ok=true.", "Check.", "check",
+                        {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]})
     except Exception as e:  # noqa
-        sys.exit(f"API check failed: {type(e).__name__}: {e}\nFix ANTHROPIC_API_KEY (see README) and rerun; nothing was overwritten.")
+        sys.exit(f"LLM check failed ({llm.transport()}): {type(e).__name__}: {e}\nNothing was overwritten.")
     state.setdefault("single_prompt", [])
     state.setdefault("claude_agent", [])
     only = sys.argv[1] if len(sys.argv) > 1 else "both"   # both | single | agent
@@ -78,7 +80,7 @@ def main():
             r = state["single_prompt"][-1]
             print(f"[single] {r['borrower']} {r['period']} expected={r['expected']} llm={r['llm_status']}", flush=True)
     if only in ("both", "agent"):
-        m = Monitor(audit_path=RESULTS / "audit_log_claude_agent.jsonl", investigator=ClaudeInvestigator())
+        m = Monitor(audit_path=RESULTS / "audit_log_claude_agent.jsonl", investigator=get_investigator("claude"))
         for row in KEY:  # all periods run so prior-package checks work; only new ones are recorded
             try:
                 r = m.run(row["borrower"], row["period"])

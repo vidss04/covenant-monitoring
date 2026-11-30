@@ -218,6 +218,10 @@ class PriorGuidedInvestigator(RuleInvestigator):
 
 def get_investigator(backend):
     if backend == "claude":
+        from cov import llm
+        if llm.transport() == "claude_cli":
+            from cov.agent_llm import ClaudeCLIInvestigator
+            return ClaudeCLIInvestigator()
         from cov.agent_llm import ClaudeInvestigator
         return ClaudeInvestigator()
     return RuleInvestigator()

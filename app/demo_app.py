@@ -6,6 +6,7 @@ against 4.50x and ticks "compliant". The system reads the amended agreement as a
 explains the gap with read-only tools, and leaves every decision to a named person. Step 6 shows borrower
 memory carrying what people approved into the next quarter.
 """
+import json
 import shutil
 import sys
 import warnings
@@ -237,6 +238,37 @@ with c2:
     for fl in run["flags"]:
         st.warning(fl)
     st.caption("Causes come from a closed set of 7. A proposal, not a decision.")
+
+with st.expander("Same step with Claude as the investigator (claude -p)", expanded=False):
+    from app.claude_run import CACHE
+    st.markdown("The policy above is a fixed rule. Here the same toolbox is driven by Claude through the Claude Code CLI "
+                "(`claude -p`, structured JSON output, all built-in tools and MCP servers off). Each step is one model call "
+                "that sees only the tool results so far: typed numbers and citations, never document text.")
+    if st.button("Re-run live with claude -p (about 20-40 s)"):
+        from app import claude_run
+        with st.spinner("Claude is choosing tool calls..."):
+            try:
+                claude_run.run()
+            except Exception as ex:
+                st.error(f"Live run failed: {ex}. Showing the cached run instead.")
+    if CACHE.exists():
+        cr = json.loads(CACHE.read_text())
+        rule_causes = sorted({f["cause"] for f in run["findings"]})
+        cl_causes = sorted({f["cause"] for f in cr["findings"]})
+        a, b_, c = st.columns(3)
+        a.metric("Model calls", len(cr["calls"]))
+        b_.metric("Wall time", f"{cr['wall_seconds']:.0f} s")
+        c.metric("Same cause as the rule policy", "yes" if cl_causes == rule_causes else "no")
+        for t in cr["trace"]:
+            args = ", ".join(repr(v) for v in t["args"].values()) if t["tool"] != "submit_findings" else "..."
+            st.code(f"step {t['step']}  {t['tool']}({args})\n        why: {t.get('reason', '')}", language=None)
+        for f in cr["findings"]:
+            st.error(f"**{f['cause'].replace('_', ' ')}** · {f['component'].replace('addback::', 'Add-back: ')}  \n"
+                     f"{f.get('explanation', '')}  \nCites: {', '.join(f.get('citations', []))}")
+        st.caption(f"Run {cr['run_at_utc']} · {cr['model']} via claude -p · list-price equivalent ${cr['cost_usd']:.3f} "
+                   f"(counts against the Claude plan's usage). Status is still set by the engine: {cr['provisional_status']}.")
+    else:
+        st.info("No cached Claude run yet. Run `make demo-claude` before the demo, or use the button above.")
 if S.step == 3:
     next_button("Continue to step 5")
     st.stop()

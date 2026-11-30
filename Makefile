@@ -1,4 +1,4 @@
-.PHONY: data test eval demo app demo-site all
+.PHONY: data test eval demo app demo-site demo-claude all
 data:
 	python -m datagen.generate
 test:
@@ -11,4 +11,6 @@ app:
 	streamlit run app/approval_app.py
 demo-site:
 	streamlit run app/demo_app.py
+demo-claude:
+	python -m app.claude_run
 all: data test eval
