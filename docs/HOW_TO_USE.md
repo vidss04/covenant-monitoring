@@ -54,10 +54,11 @@ arithmetic error, a hidden instruction, a missing page), click **Build package**
 
 ## 5. Other things
 
-- **Before presenting:** click **Reset workspace** in the sidebar. The 2-minute script and click order are in
-  `docs/demo_2min.md`.
+- **Before presenting:** click **Reset workspace** in the sidebar. Scripts: `docs/demo_90s.md` (90 seconds) and
+  `docs/demo_2min.md` (2 minutes, with extras for questions).
 - **Tests and results:** `make test` (56 tests), `make eval` (rewrites `results/`).
-- **Claude investigator:** sidebar "Investigator policy", local only, 20-40 s per run, uses your Claude plan.
+- **Claude investigator:** live runs are local only (sidebar "Investigator policy", 20-40 s per run, uses your Claude
+  plan). The hosted site shows Claude's recorded runs for the benchmark packages, e.g. those in `demo_files/`.
 - **Deck and report:** built by `report/build_deck.js` and `report/build_report.js` from `results/`; ask Vivan
   before rebuilding (they need extra Node packages).
 - **Hosted site:** lives in Vivan's Vercel account; it updates only when he runs `vercel deploy --prod`.
