@@ -51,6 +51,9 @@ class Toolbox:
 
     def check_cap(self, name):
         ln = next((l for l in self.ctx["engine"].addbacks if l["name"] == name), None)
+        if ln and ln.get("cap_id") in self.ctx["terms"].caps:
+            c = self.ctx["terms"].caps[ln["cap_id"]]
+            ln = {**ln, "cap_citation": f"{c['doc']}:{c['section']}"}
         return self._log("check_cap", {"name": name}, ln)
 
     def check_certificate_arithmetic(self):
@@ -105,6 +108,24 @@ TOOL_SPECS = [
 class RuleInvestigator:
     name = "rule"
 
+    @staticmethod
+    def _finding(comp, cause, cite, g):
+        return {"component": comp, "cause": cause, "citations": cite,
+                "explanation": f"claimed {g['certificate']:,.0f}, permitted {g['engine']:,.0f}"}
+
+    def _addback(self, tb, comp, g):
+        """Fixed policy: read the governing terms, then the cap, then decide."""
+        name = comp.split("::", 1)[1]
+        terms = tb.get_addback_terms(name)
+        line = tb.check_cap(name)
+        if not terms["permitted_by_governing_definition"]:
+            cite = [f"{d}:{s}:p{p}" for d, s, p in terms["evidence"][:1]] + [f"certificate:p{g['cert_page']}"]
+            return self._finding(comp, "addback_not_permitted", cite, g)
+        if line and line["reason"] == "group_over_cap":
+            cap = terms["cap"]
+            return self._finding(comp, "addback_over_cap", [f"{cap['doc']}:{cap['section']}", f"certificate:p{g['cert_page']}"], g)
+        return None
+
     def investigate(self, tb: Toolbox):
         findings, explained = [], set()
         try:
@@ -114,21 +135,10 @@ class RuleInvestigator:
             for comp, g in comps.items():
                 if not comp.startswith("addback::"):
                     continue
-                name = comp.split("::", 1)[1]
-                terms = tb.get_addback_terms(name)
-                line = tb.check_cap(name)
-                if not terms["permitted_by_governing_definition"]:
-                    cause = "addback_not_permitted"
-                    cite = [f"{d}:{s}:p{p}" for d, s, p in terms["evidence"][:1]] + [f"certificate:p{g['cert_page']}"]
-                elif line and line["reason"] == "group_over_cap":
-                    cause = "addback_over_cap"
-                    cap = terms["cap"]
-                    cite = [f"{cap['doc']}:{cap['section']}", f"certificate:p{g['cert_page']}"]
-                else:
-                    continue
-                findings.append({"component": comp, "cause": cause, "citations": cite,
-                                 "explanation": f"claimed {g['certificate']:,.0f}, permitted {g['engine']:,.0f}"})
-                explained.add(comp)
+                f = self._addback(tb, comp, g)
+                if f:
+                    findings.append(f)
+                    explained.add(comp)
             if any(f["cause"] in ("addback_over_cap", "addback_not_permitted") for f in findings):
                 explained |= {"cons_ebitda", "lev_ratio"}
             # 2. certificate's own arithmetic
@@ -179,6 +189,31 @@ class RuleInvestigator:
             findings.append({"component": "*", "cause": "unresolved", "citations": [],
                              "explanation": f"step budget of {tb.budget} exhausted"})
         return findings
+
+
+class PriorGuidedInvestigator(RuleInvestigator):
+    """Same tools, same causes, but tests add-back hypotheses in the order learned by cov.memory (most likely
+    first) and stops at the first one a tool confirms. With no history the order is the fixed default.
+
+    Only independent tests are reordered. A statement/certificate mismatch is reached by elimination
+    (restatement checked first), and debt causes are separated by the XBRL tie-out, so those stay fixed."""
+    name = "rule+memory_order"
+
+    def _addback(self, tb, comp, g):
+        from cov.memory import DEFAULT_ORDER
+        order = tb.ctx.get("hypothesis_order") or DEFAULT_ORDER
+        name = comp.split("::", 1)[1]
+        for cause in sorted(("addback_not_permitted", "addback_over_cap"), key=order.index):
+            if cause == "addback_not_permitted":
+                terms = tb.get_addback_terms(name)
+                if not terms["permitted_by_governing_definition"]:
+                    cite = [f"{d}:{s}:p{p}" for d, s, p in terms["evidence"][:1]] + [f"certificate:p{g['cert_page']}"]
+                    return self._finding(comp, cause, cite, g)
+            else:
+                line = tb.check_cap(name)
+                if line and line["reason"] == "group_over_cap":
+                    return self._finding(comp, cause, [line["cap_citation"], f"certificate:p{g['cert_page']}"], g)
+        return None
 
 
 def get_investigator(backend):

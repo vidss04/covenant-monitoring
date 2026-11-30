@@ -26,6 +26,8 @@ credit agreement ──► knowledge graph ──► governing version by effect
 Definition retrieval, 47 labelled multi-hop questions: knowledge graph + effective-date rule 100% vs chunk retrieval (TF-IDF top-3) 53%.
 Seeded discrepancy causes identified 8/8; prompt-injection tests 2/2; failure tests 8/8; adversarial memo insertions blocked 32/32.
 All 4 breaches were preceded by an early-warning flag 1-2 quarters earlier (16 of 28 quarters flagged, so treat it as a watch signal).
+Borrower memory (calendar-order replay, simulated reviewer and analyst): statuses identical with memory on and off (32/32);
+graph elements sent for review 671 → 91; a reviewer's graph correction made once instead of re-made every quarter.
 Full per-case table: `results/eval_report.md`.
 
 **Read the limitations before quoting these numbers.** The benchmark is synthetic and the agreement language is templated,
@@ -37,10 +39,11 @@ as designed on every seeded failure type. See report Section 10.
 ```bash
 pip install -r requirements.txt
 make data      # regenerate synthetic borrowers, PDFs, XBRL facts, answer key  (python -m datagen.generate)
-make test      # 45 unit tests: engine vs answer key, version resolution, injection, authority gate, audit chain
+make test      # 54 unit tests: engine vs answer key, version resolution, injection, authority gate, audit chain, memory
 make eval      # full evaluation -> results/metrics.json, results/eval_report.md, results/figures/*.png
 make demo      # scripted terminal demo (4 scenes)
 make app       # Streamlit approval screen  (streamlit run app/approval_app.py)
+make demo-site # two-minute walkthrough page for one case (streamlit run app/demo_app.py); script in docs/demo_2min.md
 ```
 
 Optional LLM backends (set `ANTHROPIC_API_KEY`):
@@ -60,7 +63,8 @@ python -m eval.llm_baseline     # single-prompt LLM baseline + Claude ReAct inve
 | `cov/kg_llm.py` | Claude graph builder for real EDGAR agreements |
 | `cov/engine.py` | Deterministic covenant math: add-back caps, leverage / ICR / FCCR, headroom, sensitivity, early warning |
 | `cov/verify.py` | XBRL tie-out, period consistency, statement vs certificate, arithmetic, threshold check, delivery deadline |
-| `cov/agent.py` | Read-only toolbox, closed-set causes, step budget, rule investigator |
+| `cov/agent.py` | Read-only toolbox, closed-set causes, step budget, rule investigator, memory-ordered investigator |
+| `cov/memory.py` | Borrower memory: reviewed graph reuse, reviewer corrections, Beta-Bernoulli bandit over hypothesis order, peer pooling; written only by audited human decisions |
 | `cov/agent_llm.py` | Claude ReAct investigator over the same toolbox |
 | `cov/memo.py` | Draft memo with numeric guard |
 | `cov/approval.py` | Delegation-of-authority gate, separation of duties, override rationale |
@@ -68,12 +72,14 @@ python -m eval.llm_baseline     # single-prompt LLM baseline + Claude ReAct inve
 | `cov/pipeline.py` | Orchestration (Generate → Verify → Constrain → Decide → Gate → Record) |
 | `cov/retrieval.py` | KG retrieval vs chunk-retrieval baseline |
 | `app/approval_app.py` | Streamlit analyst / approver screen |
+| `app/demo_app.py` | Two-minute research-prototype walkthrough of one case (Apex Q3 2025), including memory |
 | `datagen/` | Synthetic data specification and generator (answer key computed independently of the engine) |
-| `eval/` | Evaluation harness and LLM baselines |
+| `eval/` | Evaluation harness, memory replay (`eval/memory_eval.py`), diagrams and LLM baselines |
+| `results/graphs/` | The agreement knowledge graph for each borrower (node-link JSON) |
 | `scripts/fetch_edgar.py` | EDGAR / XBRL fetcher for the real-filing borrower screen |
 | `config/settings.json` | Tolerances, step budget, authority matrix (never in prompts) |
 | `docs/` | Data notes, demo script, timing protocol |
-| `report/` | Final report (.docx/.pdf), presentation (.pptx/.pdf) and the scripts that build them from `results/` |
+| `report/` | Final report (.docx), presentation (.pptx) and the scripts that build them from `results/` (`python -m report.prep_report_inputs`, then `node report/build_report.js` / `node report/build_deck.js`) |
 
 ## Data
 

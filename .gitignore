@@ -6,3 +6,4 @@ results/demo_cli_audit.jsonl
 results/scratch*.jsonl
 .env
 .DS_Store
+results/demo_site/

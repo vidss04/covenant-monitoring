@@ -27,7 +27,13 @@
     "declare_breach": ["credit_committee"],
     "approve_waiver_or_amendment": ["credit_committee"],
     "change_risk_rating": ["portfolio_manager", "credit_committee"],
-    "release_halt": ["portfolio_manager"]
+    "release_halt": ["portfolio_manager"],
+    "approve_graph_change": ["analyst", "portfolio_manager"]
+  },
+  "memory": {
+    "_comment": "Borrower memory (cov/memory.py). Parameters of the learned hypothesis order only; memory never changes a tolerance, figure, threshold or status.",
+    "peer_weight": 0.5,
+    "min_peer_similarity": 0.2
   },
   "separation_of_duties": {
     "memo_signer_must_differ_from_finding_reviewer": true

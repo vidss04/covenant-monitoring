@@ -21,7 +21,10 @@ class ClaudeInvestigator:
     name = "claude"
 
     def investigate(self, tb):
-        msgs = [{"role": "user", "content": "Investigate the discrepancies for this test period. Start with list_discrepancies."}]
+        msg = "Investigate the discrepancies for this test period. Start with list_discrepancies."
+        if tb.ctx.get("memory_brief"):  # typed history of analyst decisions (cov.memory); never document text
+            msg += "\nBorrower memory (analyst decisions only): " + json.dumps(tb.ctx["memory_brief"])
+        msgs = [{"role": "user", "content": msg}]
         try:
             while True:
                 resp = llm.call("agent", system=SYSTEM, tools=TOOL_SPECS, messages=msgs)

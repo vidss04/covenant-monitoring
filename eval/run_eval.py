@@ -346,6 +346,13 @@ def main():
                 ew.append({"borrower": b, "breach_period": r["period"], "prior_flagged_periods": prior[-2:]})
     M["early_warning"] = ew
     M["audit_chain_valid"] = log.verify_chain()[0]
+    # borrower memory: calendar-order replay with simulated reviewer/analyst (eval/memory_eval.py)
+    from eval import memory_eval
+    mem = memory_eval.run({(r["borrower"], r["period"]): r["provisional_status"] for r in runs})
+    M["memory"] = {k: v for k, v in mem.items() if k != "rows"}
+    M["kg_size"] = {b: {"nodes": Gr.number_of_nodes(), "edges": Gr.number_of_edges(),
+                        "node_types": dict(Counter(d["type"] for _, d in Gr.nodes(data=True))),
+                        "edge_types": dict(Counter(d["rel"] for _, _, d in Gr.edges(data=True)))} for b, Gr in graphs.items()}
     (RESULTS / "metrics.json").write_text(json.dumps(M, indent=1, default=str))
     figures(runs, M)
     write_report(M, runs)
@@ -421,6 +428,28 @@ def figures(runs, M):
     ax.legend(frameon=False, fontsize=8, loc="lower left", ncol=2, bbox_to_anchor=(0, 1.0))
     fig.tight_layout()
     fig.savefig(FIG / "retrieval.png")
+    plt.close(fig)
+    # 4. memory: graph elements a reviewer must look at, per test period
+    gq = M["memory"]["graph_review"]["by_quarter"]
+    qs = list(gq)
+    fig, ax = plt.subplots(figsize=(7.2, 3.0), dpi=200)
+    style(ax)
+    for j, (k, lab) in enumerate((("stateless", "Stateless: whole graph rebuilt each quarter"),
+                                  ("memory", "With memory: only new or changed elements"))):
+        vals = [gq[q][k] for q in qs]
+        bars = ax.bar([i + (j - 0.5) * 0.38 for i in range(len(qs))], vals, width=0.35, color=SERIES[j], label=lab)
+        for bb, v in zip(bars, vals):
+            ax.text(bb.get_x() + bb.get_width() / 2, v + 1.5, str(v), ha="center", fontsize=7.5, color=INK)
+    ax.set_xticks(range(len(qs)))
+    ax.set_xticklabels([q[:7] for q in qs], fontsize=8, color=INK)
+    ax.set_ylabel("Graph elements to review", color=INK2, fontsize=9)
+    ax.set_ylim(0, max(gq[q]["stateless"] for q in qs) * 1.2)
+    g = M["memory"]["graph_review"]
+    ax.set_title(f"Agreement-graph review load, 4 borrowers: {g['elements_stateless']} vs {g['elements_memory']} elements over 8 quarters",
+                 loc="left", color=INK, fontsize=10.5, pad=22)
+    ax.legend(frameon=False, fontsize=8, loc="lower left", ncol=2, bbox_to_anchor=(0, 1.0))
+    fig.tight_layout()
+    fig.savefig(FIG / "memory_review_load.png")
     plt.close(fig)
 
 

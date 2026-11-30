@@ -1,0 +1,141 @@
+{
+ "memo": "DRAFT COVENANT COMPLIANCE MEMO - Apex Industrial Holdings, Inc. - Test Period ending 2025-09-30\nStatus: DRAFT. Not a determination until signed by the authorised approver.\n\nProvisional engine status: BREACH\nGoverning agreement version(s): BASE, AMD1\n\nTotal Net Leverage Ratio (Section 7.11(a)): 4.35x vs maximum 4.25x; headroom -2.3%\nInterest Coverage Ratio: 5.75x vs minimum 3.00x\nConsolidated EBITDA $46,000k = EBITDA before Adjustments $40,000k + permitted add-backs $6,000k\n  - Non-Recurring Charges: claimed $5,000k, permitted $5,000k (group over cap)\n  - Pro Forma Cost Savings: claimed $4,000k, permitted $1,000k (group over cap)\nNet debt $200,000k (cash netted $20,000k)\nSensitivity: Consolidated EBITDA would need to be $1,059k higher, or net debt $4,500k lower, to comply.\nEarly-warning flags: headroom declined 3 consecutive test periods (22.0% -> -2.3%); headroom -2.3% below watch floor 15%\n\nCertificate discrepancies - PROPOSED causes (analyst must accept or reject each):\n  1. addback::Pro Forma Cost Savings: addback over cap [BASE:1.01(c); certificate:p2]\nVerification flag: certificate applies 4.50x; governing threshold is 4.25x under BASE, AMD1\nVerification flag: add-back Pro Forma Cost Savings: group over cap (claimed 4,000, permitted 1,000)\n\nDecisions reserved to named people (not taken by the system): accept or reject each proposed finding (analyst), declare breach / consider waiver, amendment or equity cure (credit committee), any communication to the borrower (deal team)",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "addback::Pro Forma Cost Savings",
+     "engine": 1000.0,
+     "certificate": 4000.0,
+     "diff": 3000.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2,
+     "engine_reason": "group_over_cap"
+    },
+    {
+     "component": "cons_ebitda",
+     "engine": 46000.0,
+     "certificate": 49000.0,
+     "diff": 3000.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.3478,
+     "certificate": 4.08,
+     "diff": -0.2678,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ]
+  },
+  {
+   "step": 2,
+   "tool": "get_addback_terms",
+   "args": {
+    "name": "Pro Forma Cost Savings"
+   },
+   "result": {
+    "addback": "Pro Forma Cost Savings",
+    "permitted_by_governing_definition": true,
+    "governing_versions": [
+     "BASE",
+     "AMD1"
+    ],
+    "cap": {
+     "cap_type": "pct",
+     "value": 0.15,
+     "section": "1.01(c)",
+     "doc": "BASE"
+    },
+    "evidence": [
+     [
+      "BASE",
+      "1.01",
+      1
+     ],
+     [
+      "BASE",
+      "1.01(c)",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "step": 3,
+   "tool": "check_cap",
+   "args": {
+    "name": "Pro Forma Cost Savings"
+   },
+   "result": {
+    "name": "Pro Forma Cost Savings",
+    "claimed": 4000.0,
+    "permitted": 1000.0,
+    "cap_id": "cap:1.01(c):BASE",
+    "reason": "group_over_cap",
+    "cap_citation": "BASE:1.01(c)"
+   }
+  }
+ ],
+ "terms_reasons": [
+  "base schedule: 4.50x applies to test periods thereafter",
+  "AMD1 effective 2025-06-30 <= 2025-09-30; applied"
+ ],
+ "audit_keys": [
+  "run_id",
+  "borrower",
+  "borrower_name",
+  "period",
+  "engine_version",
+  "code_commit",
+  "extractor",
+  "investigator",
+  "kg_builder",
+  "settings",
+  "input_hashes",
+  "terms",
+  "halt_reasons",
+  "flags",
+  "findings",
+  "agent_trace",
+  "pending_value_acceptance",
+  "reextraction",
+  "free_text_for_analyst",
+  "delivery",
+  "memory",
+  "xbrl_tieout",
+  "extraction",
+  "period_diffs",
+  "figures",
+  "claims",
+  "engine",
+  "components",
+  "threshold_flag",
+  "agent_steps",
+  "early_warning",
+  "provisional_status",
+  "required_approvals",
+  "memo",
+  "memo_guard",
+  "latency_s"
+ ],
+ "input_hashes": {
+  "certificate.pdf": "2e91625467ff7bec359efef2c155f3d8116af895688105d79c85a782070ea180",
+  "financials.pdf": "535b328fb80b3ccb53e6718071cace12ff1425dd53de432861161f1d1004570b"
+ },
+ "settings": {
+  "tolerance": {
+   "ratio_abs": 0.01,
+   "component_pct": 0.01,
+   "component_abs_thousands": 50
+  },
+  "xbrl_tieout_pct": 0.005,
+  "tight_headroom": 0.1,
+  "step_budget": 12
+ }
+}

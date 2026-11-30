@@ -1,0 +1,218 @@
+{
+ "beliefs": {
+  "addback_not_permitted": [
+   0,
+   0
+  ],
+  "addback_over_cap": [
+   0,
+   0
+  ],
+  "borrower_arithmetic_error": [
+   1,
+   0
+  ],
+  "extraction_error_suspected": [
+   0,
+   0
+  ],
+  "period_restatement_mismatch": [
+   0,
+   0
+  ],
+  "statement_certificate_mismatch": [
+   0,
+   0
+  ]
+ },
+ "borrower": "DSW",
+ "corrections": [],
+ "decisions": [
+  {
+   "accepted": true,
+   "cause": "borrower_arithmetic_error",
+   "decision_entry_hash": "569cb2f0282f302f0a016f3bf37a56c02ddc950a1fb737b1b03aec8337369467",
+   "period": "2025-12-31",
+   "run_id": "ee363d5b-a1ca-48a7-80a8-83e0e3bf0533"
+  }
+ ],
+ "doc_hashes": {
+  "BASE": "0cd6b0609e1cf1ffe6452df942a78803fbe6cc491978d83570fbec28a39ca862"
+ },
+ "fingerprint": [
+  "addback:Non-Recurring Charges",
+  "addback:Pro Forma Cost Savings",
+  "addback:Stock-Based Compensation",
+  "cap:pct",
+  "cash_netting:unlimited",
+  "covenant:icr",
+  "covenant:leverage",
+  "debt_basis:total",
+  "step_down_schedule"
+ ],
+ "graph": {
+  "directed": true,
+  "graph": {
+   "borrower": "DSW",
+   "borrower_name": "Delta Software Group, Inc.",
+   "builder": "rule"
+  },
+  "links": [
+   {
+    "rel": "permits",
+    "source": "term:Consolidated EBITDA",
+    "target": "addback:Non-Recurring Charges"
+   },
+   {
+    "rel": "permits",
+    "source": "term:Consolidated EBITDA",
+    "target": "addback:Pro Forma Cost Savings"
+   },
+   {
+    "rel": "permits",
+    "source": "term:Consolidated EBITDA",
+    "target": "addback:Stock-Based Compensation"
+   },
+   {
+    "rel": "capped_by",
+    "source": "addback:Non-Recurring Charges",
+    "target": "cap:1.01(f):BASE"
+   },
+   {
+    "rel": "capped_by",
+    "source": "addback:Pro Forma Cost Savings",
+    "target": "cap:1.01(f):BASE"
+   },
+   {
+    "rel": "uses",
+    "source": "cov:total_net_leverage",
+    "target": "term:Consolidated EBITDA"
+   },
+   {
+    "rel": "has_threshold",
+    "source": "cov:total_net_leverage",
+    "target": "thr:total_net_leverage:BASE:2025-06-30"
+   },
+   {
+    "rel": "has_threshold",
+    "source": "cov:total_net_leverage",
+    "target": "thr:total_net_leverage:BASE:2025-12-31"
+   },
+   {
+    "rel": "has_threshold",
+    "source": "cov:total_net_leverage",
+    "target": "thr:total_net_leverage:BASE:thereafter"
+   },
+   {
+    "rel": "uses",
+    "source": "cov:interest_coverage",
+    "target": "term:Consolidated EBITDA"
+   }
+  ],
+  "multigraph": false,
+  "nodes": [
+   {
+    "doc": "BASE",
+    "id": "term:Consolidated EBITDA",
+    "page": 1,
+    "section": "1.01",
+    "type": "defined_term"
+   },
+   {
+    "doc": "BASE",
+    "id": "addback:Non-Recurring Charges",
+    "page": 1,
+    "section": "1.01",
+    "type": "addback"
+   },
+   {
+    "doc": "BASE",
+    "id": "addback:Pro Forma Cost Savings",
+    "page": 1,
+    "section": "1.01",
+    "type": "addback"
+   },
+   {
+    "doc": "BASE",
+    "id": "addback:Stock-Based Compensation",
+    "page": 1,
+    "section": "1.01",
+    "type": "addback"
+   },
+   {
+    "doc": "BASE",
+    "id": "term:Total Debt",
+    "page": 1,
+    "section": "1.01(g)",
+    "type": "defined_term"
+   },
+   {
+    "cash_cap": null,
+    "doc": "BASE",
+    "id": "netting:cash",
+    "page": 1,
+    "section": "1.01(h)",
+    "type": "netting"
+   },
+   {
+    "debt_basis": "total",
+    "doc": "BASE",
+    "id": "cov:total_net_leverage",
+    "kind": "leverage",
+    "label": "Total Net Leverage Ratio",
+    "op": "max",
+    "page": 3,
+    "section": "6.10(a)",
+    "type": "covenant"
+   },
+   {
+    "doc": "BASE",
+    "id": "thr:total_net_leverage:BASE:2025-06-30",
+    "page": 3,
+    "section": "6.10(a)",
+    "through": "2025-06-30",
+    "type": "threshold",
+    "value": 6.0
+   },
+   {
+    "doc": "BASE",
+    "id": "thr:total_net_leverage:BASE:2025-12-31",
+    "page": 3,
+    "section": "6.10(a)",
+    "through": "2025-12-31",
+    "type": "threshold",
+    "value": 5.75
+   },
+   {
+    "doc": "BASE",
+    "id": "thr:total_net_leverage:BASE:thereafter",
+    "page": 3,
+    "section": "6.10(a)",
+    "through": null,
+    "type": "threshold",
+    "value": 5.5
+   },
+   {
+    "doc": "BASE",
+    "id": "cov:interest_coverage",
+    "kind": "icr",
+    "label": "Interest Coverage Ratio",
+    "op": "min",
+    "page": 3,
+    "section": "6.10(b)",
+    "threshold": 2.0,
+    "type": "covenant"
+   },
+   {
+    "cap_type": "pct",
+    "doc": "BASE",
+    "id": "cap:1.01(f):BASE",
+    "page": 1,
+    "section": "1.01(f)",
+    "type": "cap",
+    "value": 0.125
+   }
+  ]
+ },
+ "version": 2
+}

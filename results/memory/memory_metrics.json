@@ -1,0 +1,991 @@
+{
+ "note": "Calendar-order replay. Graph reviewer and analyst are simulated from the gold graph and the answer key.",
+ "status_identical_to_stateless": 32,
+ "status_identical_memory_off_vs_on": 32,
+ "runs": 32,
+ "graph_review": {
+  "elements_stateless": 671,
+  "elements_memory": 91,
+  "runs_needing_review_memory": 8,
+  "docs_parsed_stateless": 51,
+  "docs_parsed_memory": 8,
+  "errors_presented_stateless": 7,
+  "corrections_made_memory": 1,
+  "by_quarter": {
+   "2024-12-31": {
+    "stateless": 70,
+    "memory": 70
+   },
+   "2025-03-31": {
+    "stateless": 79,
+    "memory": 9
+   },
+   "2025-06-30": {
+    "stateless": 83,
+    "memory": 4
+   },
+   "2025-09-30": {
+    "stateless": 83,
+    "memory": 0
+   },
+   "2025-12-31": {
+    "stateless": 83,
+    "memory": 0
+   },
+   "2026-03-31": {
+    "stateless": 91,
+    "memory": 8
+   },
+   "2026-06-30": {
+    "stateless": 91,
+    "memory": 0
+   },
+   "2026-09-30": {
+    "stateless": 91,
+    "memory": 0
+   }
+  }
+ },
+ "investigator": {
+  "invocations": 7,
+  "steps_memory_off": 18,
+  "steps_memory_on": 17,
+  "causes_identical": 32,
+  "rows": [
+   {
+    "borrower": "BHS",
+    "period": "2024-12-31",
+    "cause": [
+     "addback_not_permitted"
+    ],
+    "steps_off": 2,
+    "steps_on": 2,
+    "order_on": [
+     "addback_not_permitted",
+     "addback_over_cap"
+    ]
+   },
+   {
+    "borrower": "BHS",
+    "period": "2025-06-30",
+    "cause": [
+     "period_restatement_mismatch"
+    ],
+    "steps_off": 3,
+    "steps_on": 3,
+    "order_on": [
+     "addback_not_permitted",
+     "addback_over_cap"
+    ]
+   },
+   {
+    "borrower": "AIH",
+    "period": "2025-09-30",
+    "cause": [
+     "addback_over_cap"
+    ],
+    "steps_off": 3,
+    "steps_on": 3,
+    "order_on": [
+     "extraction_error_suspected",
+     "addback_not_permitted"
+    ]
+   },
+   {
+    "borrower": "AIH",
+    "period": "2025-12-31",
+    "cause": [
+     "addback_over_cap"
+    ],
+    "steps_off": 3,
+    "steps_on": 2,
+    "order_on": [
+     "addback_over_cap",
+     "extraction_error_suspected"
+    ]
+   },
+   {
+    "borrower": "BHS",
+    "period": "2025-12-31",
+    "cause": [
+     "statement_certificate_mismatch"
+    ],
+    "steps_off": 3,
+    "steps_on": 3,
+    "order_on": [
+     "addback_not_permitted",
+     "period_restatement_mismatch"
+    ]
+   },
+   {
+    "borrower": "DSW",
+    "period": "2025-12-31",
+    "cause": [
+     "borrower_arithmetic_error"
+    ],
+    "steps_off": 2,
+    "steps_on": 2,
+    "order_on": [
+     "addback_over_cap",
+     "extraction_error_suspected"
+    ]
+   },
+   {
+    "borrower": "AIH",
+    "period": "2026-06-30",
+    "cause": [
+     "borrower_arithmetic_error"
+    ],
+    "steps_off": 2,
+    "steps_on": 2,
+    "order_on": [
+     "addback_over_cap",
+     "extraction_error_suspected"
+    ]
+   }
+  ]
+ },
+ "repeat_flags": [
+  {
+   "borrower": "AIH",
+   "period": "2025-12-31",
+   "flag": "repeat: analysts accepted addback over cap at this borrower in 2025-09-30"
+  }
+ ],
+ "beliefs_final": {
+  "AIH": {
+   "addback_over_cap": [
+    2,
+    0
+   ],
+   "borrower_arithmetic_error": [
+    1,
+    0
+   ]
+  },
+  "BHS": {
+   "addback_not_permitted": [
+    1,
+    0
+   ],
+   "period_restatement_mismatch": [
+    1,
+    0
+   ],
+   "statement_certificate_mismatch": [
+    1,
+    0
+   ]
+  },
+  "CLC": {
+   "extraction_error_suspected": [
+    1,
+    0
+   ]
+  },
+  "DSW": {
+   "borrower_arithmetic_error": [
+    1,
+    0
+   ]
+  }
+ },
+ "aih_over_cap_belief_by_period": [
+  [
+   "2024-12-31",
+   0.5
+  ],
+  [
+   "2025-03-31",
+   0.5
+  ],
+  [
+   "2025-06-30",
+   0.5
+  ],
+  [
+   "2025-09-30",
+   0.5
+  ],
+  [
+   "2025-12-31",
+   0.6667
+  ],
+  [
+   "2026-03-31",
+   0.75
+  ],
+  [
+   "2026-06-30",
+   0.75
+  ],
+  [
+   "2026-09-30",
+   0.75
+  ]
+ ],
+ "peer_similarity": {
+  "AIH": {
+   "BHS": 0.385,
+   "CLC": 0.6,
+   "DSW": 0.545
+  },
+  "BHS": {
+   "AIH": 0.385,
+   "CLC": 0.2,
+   "DSW": 0.267
+  },
+  "CLC": {
+   "AIH": 0.6,
+   "BHS": 0.2,
+   "DSW": 0.308
+  },
+  "DSW": {
+   "AIH": 0.545,
+   "BHS": 0.267,
+   "CLC": 0.308
+  }
+ },
+ "corrections": {
+  "BHS": [
+   {
+    "by": "reviewer.sim",
+    "edge": [
+     "addback:Run-Rate Synergies",
+     "cap:1.01(e):BASE",
+     "capped_by"
+    ],
+    "op": "remove_edge",
+    "period": "2025-03-31",
+    "reason": "not in the agreement (reviewer)"
+   }
+  ]
+ },
+ "memory_updates": 16,
+ "memory_updates_traced_to_decision": 16,
+ "audit_chain_valid": true,
+ "rows": [
+  {
+   "borrower": "AIH",
+   "period": "2024-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 16,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "full_build",
+   "docs_parsed": 1,
+   "review_elements": 16,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2024-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 2,
+   "causes": [
+    "addback_not_permitted"
+   ],
+   "expected_cause": "addback_not_permitted",
+   "stateless_review_elements": 17,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "full_build",
+   "docs_parsed": 1,
+   "review_elements": 17,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2024-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 15,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "full_build",
+   "docs_parsed": 1,
+   "review_elements": 15,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2024-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "full_build",
+   "docs_parsed": 1,
+   "review_elements": 22,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2025-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 16,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2025-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 26,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory+incremental",
+   "docs_parsed": 1,
+   "review_elements": 9,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 1
+  },
+  {
+   "borrower": "CLC",
+   "period": "2025-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 15,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2025-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2025-06-30",
+   "status": "TIGHT",
+   "expected": "TIGHT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory+incremental",
+   "docs_parsed": 1,
+   "review_elements": 4,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2025-06-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 3,
+   "causes": [
+    "period_restatement_mismatch"
+   ],
+   "expected_cause": "period_restatement_mismatch",
+   "stateless_review_elements": 26,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2025-06-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [
+    "extraction_error_suspected"
+   ],
+   "expected_cause": "extraction_error_suspected",
+   "stateless_review_elements": 15,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2025-06-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_not_permitted"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2025-09-30",
+   "status": "BREACH",
+   "expected": "BREACH",
+   "steps": 3,
+   "causes": [
+    "addback_over_cap"
+   ],
+   "expected_cause": "addback_over_cap",
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_not_permitted"
+   ],
+   "addback_over_cap_belief": 0.5,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2025-09-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 26,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "period_restatement_mismatch"
+   ],
+   "addback_over_cap_belief": 0.5439,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2025-09-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 15,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.5556,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2025-09-30",
+   "status": "TIGHT",
+   "expected": "TIGHT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "extraction_error_suspected"
+   ],
+   "addback_over_cap_belief": 0.56,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2025-12-31",
+   "status": "BREACH",
+   "expected": "BREACH",
+   "steps": 2,
+   "causes": [
+    "addback_over_cap"
+   ],
+   "expected_cause": "addback_over_cap",
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "extraction_error_suspected"
+   ],
+   "addback_over_cap_belief": 0.6667,
+   "repeat_flags": [
+    "repeat: analysts accepted addback over cap at this borrower in 2025-09-30"
+   ],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2025-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 3,
+   "causes": [
+    "statement_certificate_mismatch"
+   ],
+   "expected_cause": "statement_certificate_mismatch",
+   "stateless_review_elements": 26,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "period_restatement_mismatch"
+   ],
+   "addback_over_cap_belief": 0.5807,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2025-12-31",
+   "status": "BREACH",
+   "expected": "BREACH",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 15,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2025-12-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 2,
+   "causes": [
+    "borrower_arithmetic_error"
+   ],
+   "expected_cause": "borrower_arithmetic_error",
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "extraction_error_suspected"
+   ],
+   "addback_over_cap_belief": 0.6071,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2026-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "borrower_arithmetic_error"
+   ],
+   "addback_over_cap_belief": 0.75,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2026-03-31",
+   "status": "TIGHT",
+   "expected": "TIGHT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 30,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 3,
+   "graph_source": "memory+incremental",
+   "docs_parsed": 1,
+   "review_elements": 4,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "period_restatement_mismatch"
+   ],
+   "addback_over_cap_belief": 0.5807,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2026-03-31",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 19,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory+incremental",
+   "docs_parsed": 1,
+   "review_elements": 4,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2026-03-31",
+   "status": "BREACH",
+   "expected": "BREACH",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "borrower_arithmetic_error",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6071,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2026-06-30",
+   "status": "TIGHT",
+   "expected": "TIGHT",
+   "steps": 2,
+   "causes": [
+    "borrower_arithmetic_error"
+   ],
+   "expected_cause": "borrower_arithmetic_error",
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "extraction_error_suspected"
+   ],
+   "addback_over_cap_belief": 0.75,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2026-06-30",
+   "status": "HALT",
+   "expected": "HALT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 30,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 3,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "period_restatement_mismatch"
+   ],
+   "addback_over_cap_belief": 0.5807,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2026-06-30",
+   "status": "HALT",
+   "expected": "HALT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 19,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6154,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2026-06-30",
+   "status": "HALT",
+   "expected": "HALT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "borrower_arithmetic_error",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6071,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "AIH",
+   "period": "2026-09-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 20,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_over_cap",
+    "borrower_arithmetic_error"
+   ],
+   "addback_over_cap_belief": 0.75,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "BHS",
+   "period": "2026-09-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 30,
+   "stateless_errors_presented": 1,
+   "stateless_docs_parsed": 3,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "addback_not_permitted",
+    "period_restatement_mismatch"
+   ],
+   "addback_over_cap_belief": 0.5807,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "CLC",
+   "period": "2026-09-30",
+   "status": "HALT",
+   "expected": "HALT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 19,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 2,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "extraction_error_suspected",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6154,
+   "repeat_flags": [],
+   "corrections_made": 0
+  },
+  {
+   "borrower": "DSW",
+   "period": "2026-09-30",
+   "status": "COMPLIANT",
+   "expected": "COMPLIANT",
+   "steps": 0,
+   "causes": [],
+   "expected_cause": null,
+   "stateless_review_elements": 22,
+   "stateless_errors_presented": 0,
+   "stateless_docs_parsed": 1,
+   "graph_source": "memory",
+   "docs_parsed": 0,
+   "review_elements": 0,
+   "hypothesis_order": [
+    "borrower_arithmetic_error",
+    "addback_over_cap"
+   ],
+   "addback_over_cap_belief": 0.6071,
+   "repeat_flags": [],
+   "corrections_made": 0
+  }
+ ]
+}

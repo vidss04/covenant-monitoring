@@ -1,0 +1,153 @@
+{
+ "directed": true,
+ "multigraph": false,
+ "graph": {
+  "borrower": "AIH",
+  "builder": "rule",
+  "borrower_name": "Apex Industrial Holdings, Inc."
+ },
+ "nodes": [
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "term:Consolidated EBITDA"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Non-Recurring Charges"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01(g)",
+   "page": 1,
+   "id": "term:Total Debt"
+  },
+  {
+   "type": "netting",
+   "cash_cap": 25000.0,
+   "doc": "BASE",
+   "section": "1.01(h)",
+   "page": 1,
+   "id": "netting:cash"
+  },
+  {
+   "type": "covenant",
+   "label": "Total Net Leverage Ratio",
+   "op": "max",
+   "kind": "leverage",
+   "doc": "BASE",
+   "section": "7.11(a)",
+   "page": 3,
+   "debt_basis": "total",
+   "id": "cov:total_net_leverage"
+  },
+  {
+   "type": "threshold",
+   "value": 4.5,
+   "through": null,
+   "doc": "BASE",
+   "section": "7.11(a)",
+   "page": 3,
+   "id": "thr:total_net_leverage:BASE:thereafter"
+  },
+  {
+   "type": "covenant",
+   "label": "Interest Coverage Ratio",
+   "op": "min",
+   "kind": "icr",
+   "doc": "BASE",
+   "section": "7.11(b)",
+   "page": 3,
+   "threshold": 3.0,
+   "id": "cov:interest_coverage"
+  },
+  {
+   "type": "cap",
+   "cap_type": "pct",
+   "value": 0.15,
+   "doc": "BASE",
+   "section": "1.01(c)",
+   "page": 1,
+   "id": "cap:1.01(c):BASE"
+  },
+  {
+   "type": "amendment",
+   "execution": "2025-05-20",
+   "effective": "2025-06-30",
+   "effective_text": null,
+   "doc": "AMD1",
+   "section": "A3",
+   "page": 1,
+   "id": "amd:AMD1"
+  },
+  {
+   "type": "threshold",
+   "value": 4.25,
+   "through": null,
+   "doc": "AMD1",
+   "section": "A2(a)",
+   "page": 1,
+   "id": "thr:total_net_leverage:AMD1"
+  }
+ ],
+ "links": [
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Non-Recurring Charges"
+  },
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Non-Recurring Charges",
+   "target": "cap:1.01(c):BASE"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Pro Forma Cost Savings",
+   "target": "cap:1.01(c):BASE"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:total_net_leverage",
+   "target": "term:Consolidated EBITDA"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_net_leverage",
+   "target": "thr:total_net_leverage:BASE:thereafter"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_net_leverage",
+   "target": "thr:total_net_leverage:AMD1"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:interest_coverage",
+   "target": "term:Consolidated EBITDA"
+  },
+  {
+   "rel": "sets",
+   "source": "amd:AMD1",
+   "target": "thr:total_net_leverage:AMD1"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T22:51:13Z",
+ "generated_utc": "2026-11-30T19:21:04Z",
  "data": "synthetic (see data/README.md)",
  "investigator_backend": "rule",
  "extractor_backend": "rule_pass1",
@@ -924,8 +924,8 @@
   "note": "Analyst minutes are not measured here; see docs/timing_protocol.md for the timed comparison."
  },
  "latency": {
-  "total_seconds_32_packages": 1.57,
-  "mean_seconds_per_package": 0.049,
+  "total_seconds_32_packages": 2.36,
+  "mean_seconds_per_package": 0.074,
   "llm_cost_usd": 0.0,
   "note": "offline deterministic backends; LLM cost/latency logged by cov/llm.py when enabled"
  },
@@ -961,5 +961,353 @@
    ]
   }
  ],
- "audit_chain_valid": true
+ "audit_chain_valid": true,
+ "memory": {
+  "note": "Calendar-order replay. Graph reviewer and analyst are simulated from the gold graph and the answer key.",
+  "status_identical_to_stateless": 32,
+  "status_identical_memory_off_vs_on": 32,
+  "runs": 32,
+  "graph_review": {
+   "elements_stateless": 671,
+   "elements_memory": 91,
+   "runs_needing_review_memory": 8,
+   "docs_parsed_stateless": 51,
+   "docs_parsed_memory": 8,
+   "errors_presented_stateless": 7,
+   "corrections_made_memory": 1,
+   "by_quarter": {
+    "2024-12-31": {
+     "stateless": 70,
+     "memory": 70
+    },
+    "2025-03-31": {
+     "stateless": 79,
+     "memory": 9
+    },
+    "2025-06-30": {
+     "stateless": 83,
+     "memory": 4
+    },
+    "2025-09-30": {
+     "stateless": 83,
+     "memory": 0
+    },
+    "2025-12-31": {
+     "stateless": 83,
+     "memory": 0
+    },
+    "2026-03-31": {
+     "stateless": 91,
+     "memory": 8
+    },
+    "2026-06-30": {
+     "stateless": 91,
+     "memory": 0
+    },
+    "2026-09-30": {
+     "stateless": 91,
+     "memory": 0
+    }
+   }
+  },
+  "investigator": {
+   "invocations": 7,
+   "steps_memory_off": 18,
+   "steps_memory_on": 17,
+   "causes_identical": 32,
+   "rows": [
+    {
+     "borrower": "BHS",
+     "period": "2024-12-31",
+     "cause": [
+      "addback_not_permitted"
+     ],
+     "steps_off": 2,
+     "steps_on": 2,
+     "order_on": [
+      "addback_not_permitted",
+      "addback_over_cap"
+     ]
+    },
+    {
+     "borrower": "BHS",
+     "period": "2025-06-30",
+     "cause": [
+      "period_restatement_mismatch"
+     ],
+     "steps_off": 3,
+     "steps_on": 3,
+     "order_on": [
+      "addback_not_permitted",
+      "addback_over_cap"
+     ]
+    },
+    {
+     "borrower": "AIH",
+     "period": "2025-09-30",
+     "cause": [
+      "addback_over_cap"
+     ],
+     "steps_off": 3,
+     "steps_on": 3,
+     "order_on": [
+      "extraction_error_suspected",
+      "addback_not_permitted"
+     ]
+    },
+    {
+     "borrower": "AIH",
+     "period": "2025-12-31",
+     "cause": [
+      "addback_over_cap"
+     ],
+     "steps_off": 3,
+     "steps_on": 2,
+     "order_on": [
+      "addback_over_cap",
+      "extraction_error_suspected"
+     ]
+    },
+    {
+     "borrower": "BHS",
+     "period": "2025-12-31",
+     "cause": [
+      "statement_certificate_mismatch"
+     ],
+     "steps_off": 3,
+     "steps_on": 3,
+     "order_on": [
+      "addback_not_permitted",
+      "period_restatement_mismatch"
+     ]
+    },
+    {
+     "borrower": "DSW",
+     "period": "2025-12-31",
+     "cause": [
+      "borrower_arithmetic_error"
+     ],
+     "steps_off": 2,
+     "steps_on": 2,
+     "order_on": [
+      "addback_over_cap",
+      "extraction_error_suspected"
+     ]
+    },
+    {
+     "borrower": "AIH",
+     "period": "2026-06-30",
+     "cause": [
+      "borrower_arithmetic_error"
+     ],
+     "steps_off": 2,
+     "steps_on": 2,
+     "order_on": [
+      "addback_over_cap",
+      "extraction_error_suspected"
+     ]
+    }
+   ]
+  },
+  "repeat_flags": [
+   {
+    "borrower": "AIH",
+    "period": "2025-12-31",
+    "flag": "repeat: analysts accepted addback over cap at this borrower in 2025-09-30"
+   }
+  ],
+  "beliefs_final": {
+   "AIH": {
+    "addback_over_cap": [
+     2,
+     0
+    ],
+    "borrower_arithmetic_error": [
+     1,
+     0
+    ]
+   },
+   "BHS": {
+    "addback_not_permitted": [
+     1,
+     0
+    ],
+    "period_restatement_mismatch": [
+     1,
+     0
+    ],
+    "statement_certificate_mismatch": [
+     1,
+     0
+    ]
+   },
+   "CLC": {
+    "extraction_error_suspected": [
+     1,
+     0
+    ]
+   },
+   "DSW": {
+    "borrower_arithmetic_error": [
+     1,
+     0
+    ]
+   }
+  },
+  "aih_over_cap_belief_by_period": [
+   [
+    "2024-12-31",
+    0.5
+   ],
+   [
+    "2025-03-31",
+    0.5
+   ],
+   [
+    "2025-06-30",
+    0.5
+   ],
+   [
+    "2025-09-30",
+    0.5
+   ],
+   [
+    "2025-12-31",
+    0.6667
+   ],
+   [
+    "2026-03-31",
+    0.75
+   ],
+   [
+    "2026-06-30",
+    0.75
+   ],
+   [
+    "2026-09-30",
+    0.75
+   ]
+  ],
+  "peer_similarity": {
+   "AIH": {
+    "BHS": 0.385,
+    "CLC": 0.6,
+    "DSW": 0.545
+   },
+   "BHS": {
+    "AIH": 0.385,
+    "CLC": 0.2,
+    "DSW": 0.267
+   },
+   "CLC": {
+    "AIH": 0.6,
+    "BHS": 0.2,
+    "DSW": 0.308
+   },
+   "DSW": {
+    "AIH": 0.545,
+    "BHS": 0.267,
+    "CLC": 0.308
+   }
+  },
+  "corrections": {
+   "BHS": [
+    {
+     "by": "reviewer.sim",
+     "edge": [
+      "addback:Run-Rate Synergies",
+      "cap:1.01(e):BASE",
+      "capped_by"
+     ],
+     "op": "remove_edge",
+     "period": "2025-03-31",
+     "reason": "not in the agreement (reviewer)"
+    }
+   ]
+  },
+  "memory_updates": 16,
+  "memory_updates_traced_to_decision": 16,
+  "audit_chain_valid": true
+ },
+ "kg_size": {
+  "AIH": {
+   "nodes": 11,
+   "edges": 9,
+   "node_types": {
+    "defined_term": 2,
+    "addback": 2,
+    "netting": 1,
+    "covenant": 2,
+    "threshold": 2,
+    "cap": 1,
+    "amendment": 1
+   },
+   "edge_types": {
+    "permits": 2,
+    "capped_by": 2,
+    "uses": 2,
+    "has_threshold": 2,
+    "sets": 1
+   }
+  },
+  "BHS": {
+   "nodes": 15,
+   "edges": 15,
+   "node_types": {
+    "defined_term": 2,
+    "addback": 3,
+    "netting": 1,
+    "covenant": 2,
+    "threshold": 2,
+    "cap": 3,
+    "amendment": 2
+   },
+   "edge_types": {
+    "permits": 3,
+    "capped_by": 5,
+    "uses": 2,
+    "has_threshold": 2,
+    "sets": 2,
+    "adds": 1
+   }
+  },
+  "CLC": {
+   "nodes": 11,
+   "edges": 8,
+   "node_types": {
+    "defined_term": 2,
+    "addback": 2,
+    "netting": 1,
+    "covenant": 2,
+    "threshold": 2,
+    "cap": 1,
+    "amendment": 1
+   },
+   "edge_types": {
+    "permits": 2,
+    "capped_by": 1,
+    "uses": 2,
+    "has_threshold": 2,
+    "sets": 1
+   }
+  },
+  "DSW": {
+   "nodes": 12,
+   "edges": 10,
+   "node_types": {
+    "defined_term": 2,
+    "addback": 3,
+    "netting": 1,
+    "covenant": 2,
+    "threshold": 3,
+    "cap": 1
+   },
+   "edge_types": {
+    "permits": 3,
+    "capped_by": 2,
+    "uses": 2,
+    "has_threshold": 3
+   }
+  }
+ }
 }

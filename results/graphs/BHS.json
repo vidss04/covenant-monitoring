@@ -1,0 +1,219 @@
+{
+ "directed": true,
+ "multigraph": false,
+ "graph": {
+  "borrower": "BHS",
+  "builder": "rule",
+  "borrower_name": "Brightwater Health Services, LLC"
+ },
+ "nodes": [
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "term:Consolidated EBITDA"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Restructuring Charges"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01(g)",
+   "page": 1,
+   "id": "term:Total Debt"
+  },
+  {
+   "type": "netting",
+   "cash_cap": 0.0,
+   "doc": "BASE",
+   "section": "1.01(h)",
+   "page": 1,
+   "id": "netting:cash"
+  },
+  {
+   "type": "covenant",
+   "label": "Total Leverage Ratio",
+   "op": "max",
+   "kind": "leverage",
+   "doc": "BASE",
+   "section": "6.12(a)",
+   "page": 3,
+   "debt_basis": "total",
+   "id": "cov:total_leverage"
+  },
+  {
+   "type": "threshold",
+   "value": 5.0,
+   "through": null,
+   "doc": "BASE",
+   "section": "6.12(a)",
+   "page": 3,
+   "id": "thr:total_leverage:BASE:thereafter"
+  },
+  {
+   "type": "covenant",
+   "label": "Fixed Charge Coverage Ratio",
+   "op": "min",
+   "kind": "fcc",
+   "doc": "BASE",
+   "section": "6.12(b)",
+   "page": 3,
+   "threshold": 1.25,
+   "id": "cov:fixed_charge_coverage"
+  },
+  {
+   "type": "cap",
+   "cap_type": "abs",
+   "value": 5000.0,
+   "doc": "BASE",
+   "section": "1.01(d)",
+   "page": 1,
+   "id": "cap:1.01(d):BASE"
+  },
+  {
+   "type": "cap",
+   "cap_type": "pct",
+   "value": 0.1,
+   "doc": "BASE",
+   "section": "1.01(e)",
+   "page": 1,
+   "id": "cap:1.01(e):BASE"
+  },
+  {
+   "type": "amendment",
+   "execution": "2025-03-14",
+   "effective": "2025-03-31",
+   "effective_text": null,
+   "doc": "AMD1",
+   "section": "A3",
+   "page": 1,
+   "id": "amd:AMD1"
+  },
+  {
+   "type": "cap",
+   "cap_type": "pct",
+   "value": 0.2,
+   "restates": "1.01(e)",
+   "doc": "AMD1",
+   "section": "A2(b)",
+   "page": 1,
+   "id": "cap:1.01(e):AMD1"
+  },
+  {
+   "type": "addback",
+   "doc": "AMD1",
+   "section": "A2(a)",
+   "page": 1,
+   "id": "addback:Run-Rate Synergies"
+  },
+  {
+   "type": "amendment",
+   "execution": "2026-02-27",
+   "effective": "2026-03-31",
+   "effective_text": null,
+   "doc": "AMD2",
+   "section": "A3",
+   "page": 1,
+   "id": "amd:AMD2"
+  },
+  {
+   "type": "threshold",
+   "value": 5.25,
+   "through": null,
+   "doc": "AMD2",
+   "section": "A2(a)",
+   "page": 1,
+   "id": "thr:total_leverage:AMD2"
+  }
+ ],
+ "links": [
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Restructuring Charges"
+  },
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Run-Rate Synergies"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Restructuring Charges",
+   "target": "cap:1.01(d):BASE"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Pro Forma Cost Savings",
+   "target": "cap:1.01(e):BASE"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Pro Forma Cost Savings",
+   "target": "cap:1.01(e):AMD1"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:total_leverage",
+   "target": "term:Consolidated EBITDA"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_leverage",
+   "target": "thr:total_leverage:BASE:thereafter"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_leverage",
+   "target": "thr:total_leverage:AMD2"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:fixed_charge_coverage",
+   "target": "term:Consolidated EBITDA"
+  },
+  {
+   "rel": "sets",
+   "source": "amd:AMD1",
+   "target": "cap:1.01(e):AMD1"
+  },
+  {
+   "rel": "adds",
+   "source": "amd:AMD1",
+   "target": "addback:Run-Rate Synergies"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Run-Rate Synergies",
+   "target": "cap:1.01(e):BASE"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Run-Rate Synergies",
+   "target": "cap:1.01(e):AMD1"
+  },
+  {
+   "rel": "sets",
+   "source": "amd:AMD2",
+   "target": "thr:total_leverage:AMD2"
+  }
+ ]
+}

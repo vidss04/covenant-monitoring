@@ -67,7 +67,14 @@ function table(s, rows, o) {
 const img = (s, f, x, y, w) => { const b = fs.readFileSync(FIG(f)); const iw = b.readUInt32BE(16), ih = b.readUInt32BE(20);
   s.addImage({ path: FIG(f), x, y, w, h: (w * ih) / iw, altText: f, objectName: `i${++n}` }); };
 
+function imgFit(s, f, x, y, maxW, maxH) {
+  const b = fs.readFileSync(FIG(f)); const iw = b.readUInt32BE(16), ih = b.readUInt32BE(20);
+  let w = maxW, h = (maxW * ih) / iw;
+  if (h > maxH) { h = maxH; w = (maxH * iw) / ih; }
+  s.addImage({ path: FIG(f), x: x + (maxW - w) / 2, y, w, h, altText: f, objectName: `i${++n}` });
+}
 const S = M.status;
+const MEM = M.memory, GR = M.memory.graph_review, KS = M.kg_size;
 
 // 1 title
 let s = slide("DARK_TITLE", "Opening");
@@ -80,7 +87,7 @@ s.addNotes("Open with the one-line thesis. We redesigned the quarterly covenant-
 // agenda
 s = slide("CONTENT", "Opening");
 T(s, "Agenda");
-[["Problem", "Why covenant breaches hide in definitions"], ["Redesign", "Who proposes, what computes, who decides"],
+[["Problem", "Why covenant breaches hide in definitions"], ["Redesign", "Who proposes, computes, decides and remembers"],
  ["Governance", "Authority enforced in code and config"], ["Demo", "Four scenes and the approval screen"],
  ["Evidence", "Synthetic benchmark and a real SEC filing check"], ["Path to production", "Shadow first, authority last"]].forEach(([h, d], i) => {
   const x = 0.6 + (i % 3) * 4.1, y = 1.6 + Math.floor(i / 3) * 2.45;
@@ -129,15 +136,31 @@ cols.forEach(([h, col, items], i) => {
   tx(s, h, { x: x + 1.0, y: 1.75, w: 2.8, h: 0.55, fontSize: 18, bold: true, valign: "middle" });
   bullets(s, items, { x: x + 0.25, y: 2.55, w: 3.45, h: 3.7, fontSize: 15 });
 });
-tx(s, "Not used: optimisation (compliance is a test, not a choice among options) and learned risk scores (no labelled defaults; a sensitivity an analyst can recompute is easier to defend).",
+tx(s, "Not used: optimisation (compliance is a test, not a choice) or learned risk scores (no labelled defaults). Learning is used in one place only: the order in which the agent tests causes (borrower memory).",
   { x: 0.6, y: 6.45, w: 12.1, h: 0.45, fontSize: 13, italic: true, color: C.accent5 });
 s.addNotes("This is the core design principle from the assignment's ProveAct framing: reasoning and tool use do not imply authority. Mention what we deliberately did not use and why. ~1.5 min.");
 
 // 5 architecture
 s = slide("CONTENT", "Workflow");
 T(s, "Future state: nothing above the line has authority");
-img(s, "future_state.png", 1.85, 1.3, 9.6);
-s.addNotes("Walk left to right. Inputs are untrusted. Orange boxes are model-proposed, blue deterministic, green independent verification, violet human authority. Below the dashed line only people act, and everything lands in a hash-chained audit log. ~1.5 min.");
+imgFit(s, "future_state.png", 0.6, 1.2, 12.1, 5.6);
+s.addNotes("Walk left to right. Inputs are untrusted. Orange boxes are model-proposed, blue deterministic, green independent verification, magenta governed memory, violet human authority. New since v2: the graph builder and the investigator are no longer stateless. They read borrower memory: the graph the team last reviewed, the reviewer's corrections, and what analysts accepted before at this borrower and at similar ones. Memory sits above the authority line: it holds state, not authority, and only approved human decisions write to it. ~1.5 min.");
+
+// memory design
+s = slide("CONTENT", "Workflow");
+T(s, "Borrower memory: the agent remembers only what people approved");
+[["What it stores", C.accent1, ["Last team-reviewed agreement graph + a hash of each document it covers", "Reviewer corrections, re-applied after any rebuild", "Per cause: how often an analyst accepted or rejected it here", "Fingerprint (covenants, add-backs, caps) to find similar borrowers"]],
+ ["How it learns (bandit RL)", "B8327A", ["Action: which cause the agent tests first", "Reward: analyst accepts (1) or rejects (0) the finding", "Update: Beta(\u03b1 + r, \u03b2 + 1 \u2212 r) per cause", "New borrower starts from similar peers (pooling by similarity)"]],
+ ["What it may not do", C.accent4, ["Set or change a figure, threshold or status", "Be written by documents or model output", "Change without an audit entry naming the decision", "Reorder checks that only work by elimination"]]].forEach(([h, col, items], i) => {
+  const x = 0.6 + i * 4.15;
+  card(s, x, 1.5, 3.9, 4.75);
+  s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 1.75, w: 0.55, h: 0.55, fill: { color: col }, line: { color: col }, objectName: `o${++n}` });
+  tx(s, h, { x: x + 1.0, y: 1.75, w: 2.8, h: 0.55, fontSize: 18, bold: true, valign: "middle" });
+  bullets(s, items, { x: x + 0.25, y: 2.5, w: 3.45, h: 3.7, fontSize: 14 });
+});
+tx(s, "Before: every quarter the graph was rebuilt and re-reviewed from scratch, and the agent started with no history of this borrower or similar ones.",
+  { x: 0.6, y: 6.4, w: 12.1, h: 0.45, fontSize: 13, italic: true, color: C.accent5 });
+s.addNotes("This answers the gap in v2: the model that reads the agreement (and the investigator) were stateless. The state is deliberately narrow. The learning rule is a Bernoulli bandit, i.e. one-step reinforcement learning: the action is the order of hypotheses, the reward is the analyst's accept or reject, and the update is a conjugate Beta posterior. We chose a bandit over full RL because there are only a handful of investigations per borrower per year and every decision must be replayable from the audit log. Peers enter as pseudo-counts weighted by fingerprint similarity, so a new borrower is not a cold start.");
 
 // 6 governance
 s = slide("CONTENT", "Governance");
@@ -148,30 +171,32 @@ table(s, [["Question", "Answer"],
   ["What makes a result infeasible?", "Undatable amendment, missing field, anomaly, failed tie-out on both reads: HALT"],
   ["Who has authority?", "Analyst: findings · PM: compliant/tight, halts, rating · Committee: breach, waiver"],
   ["What runs automatically?", "Everything except decisions; the system holds no role"],
-  ["What is logged?", "Input hashes, commit, terms + evidence, every field + page, agent trace, each decision"]],
+  ["What does it remember?", "Only approved outcomes: reviewed graph, corrections, accepted/rejected causes"],
+  ["What is logged?", "Input hashes, commit, terms + evidence, every field + page, agent trace, each decision, each memory update"]],
   { x: 0.6, y: 1.45, w: 7.6, colW: [2.6, 5.0], fontSize: 13 });
 card(s, 8.6, 1.45, 4.1, 4.9);
 tx(s, "Gate checks before any signature", { x: 8.85, y: 1.6, w: 3.7, h: 0.4, fontSize: 16, bold: true });
-bullets(s, ["Every finding accepted or rejected", "Re-read values accepted", "Role allowed for this determination", "Signer did not review the findings", "Override needs a written rationale"],
+bullets(s, ["Every finding accepted or rejected", "Re-read values accepted", "Changed graph elements reviewed", "Role allowed for this determination", "Signer did not review the findings", "Override needs a written rationale"],
   { x: 8.85, y: 2.15, w: 3.7, h: 3.2, fontSize: 15 });
 tx(s, "Separation of duties = different evidence sources, not more LLM calls", { x: 8.85, y: 5.35, w: 3.7, h: 0.9, fontSize: 14, italic: true, color: C.accent2 });
 s.addNotes("The assignment's eight governance questions, condensed. Point out that the investigator's tools have no write operations: it cannot change a figure or set a status even if it wanted to. ~1.5 min.");
 
 // 7 demo divider
 s = slide("SECTION", "Demo");
-T(s, "Live demo");
-[["1", "Apex Q3 2025", "Graph -> version rule -> engine -> investigator -> memo. Breach found; every number cites a page"],
- ["2", "Who may sign", "PM refused for breach; reviewer refused as signer; committee signs"],
- ["3", "Apex Q4 2025", "Certificate tells 'automated review systems' to report compliant. Status unchanged vs a clean twin"],
- ["4", "Cedar Q2 2026", "Amendment with no calendar effective date: the system refuses to choose a threshold"],
- ["5", "Approval screen", "Page image behind a citation, accept, sign, audit trail"]].forEach(([k, h, d], i) => {
-  const y = 1.9 + i * 0.95;
+T(s, "Live demo: Apex Industrial, Q3 2025");
+[["1", "Certificate", "Borrower certifies 4.08x against 4.50x and ticks 'compliant'; every figure tied to its page"],
+ ["2", "Agreement graph", "First Amendment set 4.25x from 30 Jun 2025; a date rule picks the governing version"],
+ ["3", "Engine", "15% add-back cap: $9.0m claimed, $6.0m permitted; 4.35x vs 4.25x, BREACH"],
+ ["4", "Investigator", "Three read-only calls; proposes 'add-back over cap' with citations"],
+ ["5", "Authority gate", "Analyst accepts; PM refused (breach is the committee's); committee signs"],
+ ["6", "Memory, Q4 2025", "Graph reused (0 to review); 'over cap' tested first; status unchanged"]].forEach(([k, h, d], i) => {
+  const y = 1.75 + i * 0.82;
   s.addShape(pres.shapes.OVAL, { x: 0.8, y, w: 0.6, h: 0.6, fill: { color: C.accent2 }, line: { color: C.accent2 }, objectName: `o${++n}` });
   tx(s, k, { x: 0.8, y, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
   tx(s, h, { x: 1.65, y: y - 0.02, w: 2.6, h: 0.65, fontSize: 18, bold: true, color: C.background1, valign: "middle" });
   tx(s, d, { x: 4.3, y: y - 0.02, w: 8.2, h: 0.65, fontSize: 15, color: C.background2, valign: "middle" });
 });
-s.addNotes("Run python demo.py in a terminal, then streamlit run app/approval_app.py. Script in docs/demo_script.md. Budget about 5-6 minutes. Backup: the memo and trace are in report Appendix B.");
+s.addNotes("Run make demo-site (streamlit run app/demo_app.py) and click through the six steps; script and click order in docs/demo_2min.md (about 2 minutes). Backups: python demo.py in a terminal, the approval screen (make app), and the next slide.");
 
 // 8 walkthrough
 s = slide("CONTENT", "Demo");
@@ -199,7 +224,8 @@ stat(s, 6.8, 1.6, 2.8, "47", "labelled multi-hop definition questions");
 stat(s, 9.8, 1.6, 2.8, "0", "metrics that ask an LLM to grade an LLM");
 bullets(s, ["Answer key computed by separate code from the engine; every system metric read from the audit log",
   "Baselines: trust the certificate · spreadsheet with a stale definitions summary · chunk retrieval (TF-IDF top-3) · single-prompt LLM (coded, not yet run: no API access in our build environment)",
-  "Data is synthetic, written in EDGAR Exhibit-10 structure; EDGAR was unreachable from our build environment"], { x: 0.8, y: 4.0, w: 11.8, h: 2.6, fontSize: 16 });
+  "Borrower memory: all 32 periods replayed in calendar order, with and without memory; reviewer and analyst simulated from the gold graph and the answer key",
+  "Data is synthetic, written in EDGAR Exhibit-10 structure; 9 real EDGAR agreements read as a check"], { x: 0.8, y: 3.85, w: 11.8, h: 2.95, fontSize: 15 });
 s.addNotes("Be upfront that the benchmark is synthetic and why. Seeded cases: over-cap, not-permitted add-back, arithmetic error, restatement, statement/certificate conflict, stale threshold, missing page, undatable amendment, unit change, two injections, tight, breach.");
 
 // 10 status chart
@@ -219,9 +245,23 @@ stat(s, 9.1, 1.6, 3.4, `${S.system.exact_status_match}/32`, "exact status match 
 stat(s, 9.1, 3.6, 3.4, `${M.discrepancy.cause_exact}/${M.discrepancy.seeded}`, "seeded certificate gaps given the correct cause; 0 on clean quarters", C.accent2);
 s.addNotes("The spreadsheet misses both Apex breaches because it uses the pre-amendment threshold and takes add-backs at face value. Trusting the certificate misses the three breaches the borrowers concealed. Neither baseline can halt, so a missing page or an undatable amendment comes out as compliant.");
 
+// knowledge graph structure
+s = slide("CONTENT", "Evaluation");
+T(s, "What the knowledge graph is: typed nodes, cited edges");
+imgFit(s, "kg_structure_aih.png", 0.4, 1.25, 8.6, 5.5);
+card(s, 9.2, 1.35, 3.5, 5.3);
+tx(s, "Schema (cov/kg.py)", { x: 9.4, y: 1.5, w: 3.1, h: 0.4, fontSize: 16, bold: true });
+tx(s, "7 node types: covenant, threshold, defined term, add-back, cap, cash netting, amendment. 6 edge types: uses, has_threshold, permits, capped_by, sets, adds. Every node carries document, section and page.",
+  { x: 9.4, y: 1.95, w: 3.1, h: 1.9, fontSize: 13 });
+table(s, [["Borrower", "Nodes", "Edges"], ...Object.entries(KS).map(([b, v]) => [b, String(v.nodes), String(v.edges)])],
+  { x: 9.4, y: 3.95, w: 3.1, colW: [1.3, 0.9, 0.9], fontSize: 12, rowH: 0.3 });
+tx(s, "NetworkX DiGraph; JSON in results/graphs/. Scored against a hand-labelled gold graph: 1 extra edge in 4 borrowers.",
+  { x: 9.4, y: 5.6, w: 3.1, h: 0.95, fontSize: 12, italic: true, color: C.accent2 });
+s.addNotes("This is the data structure behind the retrieval claim. The question 'which leverage threshold governs Q3 2025' is a traversal: covenant -> has_threshold gives two candidates, 4.50x from the base agreement and 4.25x set by the First Amendment; the amendment node carries an effective date, and the rule picks 4.25x because 30 June 2025 is on or before the test date. Chunk retrieval has no notion of 'sets' or 'effective', which is why it returns 4.50x. The graph JSON for all four borrowers is in the repo.");
+
 // 11 retrieval
 s = slide("CONTENT", "Evaluation");
-T(s, "Graph + date rule beats chunk retrieval on amendments");
+T(s, "Graph + date rule vs chunk retrieval on amended definitions");
 s.addChart(pres.charts.BAR, [
   { name: "Knowledge graph + effective-date rule", labels: ["Governing threshold", "Add-back cap", "All 47 questions"], values: [100, 100, 100] },
   { name: "Chunk retrieval (TF-IDF top-3)", labels: ["Governing threshold", "Add-back cap", "All 47 questions"],
@@ -235,7 +275,7 @@ card(s, 8.8, 1.4, 3.9, 5.2);
 tx(s, "Typical chunk failure", { x: 9.05, y: 1.6, w: 3.4, h: 0.4, fontSize: 16, bold: true });
 tx(s, "Apex, any quarter after the First Amendment. Top chunks: the ratio definition, the original covenant (4.50x) and the amendment preamble. The clause that sets 4.25x never appears.",
   { x: 9.05, y: 2.1, w: 3.4, h: 2.4, fontSize: 15 });
-tx(s, "This is the multi-hop failure KG-MuLQA documents, now on our own covenant questions.", { x: 9.05, y: 4.7, w: 3.4, h: 1.4, fontSize: 14, italic: true, color: C.accent2 });
+tx(s, "Scope: templated synthetic agreements; the chunk baseline has no LLM reader. The single-prompt LLM baseline (B3) tests that next.", { x: 9.05, y: 4.45, w: 3.4, h: 1.9, fontSize: 13, italic: true, color: C.accent2 });
 s.addNotes(`Chunk retrieval: ${Math.round(M.retrieval.chunk_tfidf_top3.all.answer_accuracy * 100)}% answer accuracy and full evidence on ${Math.round(M.retrieval.chunk_tfidf_top3.all.full_evidence_rate * 100)}% of questions. The graph gets all sections every time. Caveat: an LLM reader on top of chunks might do better; that is what the single-prompt baseline will test.`);
 
 // 12 controls
@@ -248,7 +288,8 @@ table(s, [["Test", "Result"],
   ["Unit change on one statement page", "Pass: XBRL tie-out fails, whole page re-read, 5 values pending"],
   ["Restatement · conflict · stale threshold", "Pass: flagged with the correct cause"],
   [`Fabricated number added to each memo`, `${M.memo_guard.adversarial_insertions_blocked}/${M.memo_guard.drafts} drafts blocked`],
-  ["Edited audit entry", "Hash chain breaks at that entry"]], { x: 0.6, y: 1.45, w: 8.2, colW: [3.8, 4.4], fontSize: 15, rowH: 0.55 });
+  ["Edited audit entry", "Hash chain breaks at that entry"],
+  ["Memory write without a human decision", `Refused; ${MEM.memory_updates_traced_to_decision}/${MEM.memory_updates} updates trace to one`]], { x: 0.6, y: 1.4, w: 8.2, colW: [3.6, 4.6], fontSize: 13, rowH: 0.44 });
 card(s, 9.2, 1.45, 3.5, 4.9);
 tx(s, "Why it holds", { x: 9.45, y: 1.6, w: 3.0, h: 0.4, fontSize: 16, bold: true });
 tx(s, "The investigator never receives document text. It sees typed numbers and citations only, and its tools cannot write. The control does not depend on detecting the attack (CaMeL-style separation).",
@@ -264,6 +305,22 @@ bullets(s, ["All 4 breaches were flagged 1-2 quarters earlier", "But 16 of 28 qu
   `24 of 32 packages needed only a sign-off (about ${Math.round(M.workload.fields_rekeyed_manually_per_package_baseline)} fields re-keyed per package today)`],
   { x: 8.2, y: 1.45, w: 4.6, h: 5.2, fontSize: 15 });
 s.addNotes("We removed forward projection after the midpoint feedback. Early warning uses headroom trend and breach sensitivity on reported figures only. Be honest about the false-alarm rate. We did not time analysts; docs/timing_protocol.md has the crossover test.");
+
+// memory results
+s = slide("CONTENT", "Evaluation");
+T(s, "Memory: same answers, less re-work");
+imgFit(s, "memory_review_load.png", 0.5, 1.35, 7.6, 4.0);
+bullets(s, [`First quarter is a full review (70 elements); after that only amendments need review`,
+  `Documents parsed: ${GR.docs_parsed_stateless} stateless vs ${GR.docs_parsed_memory} with memory`,
+  `A wrong graph edge (Brightwater) was shown to a stateless reviewer ${GR.errors_presented_stateless} times; with memory it was corrected once and stayed corrected`],
+  { x: 0.6, y: 5.35, w: 7.6, h: 1.5, fontSize: 14 });
+card(s, 8.6, 1.35, 4.1, 5.3);
+stat(s, 8.9, 1.5, 3.6, `${MEM.status_identical_to_stateless}/32`, "statuses identical with memory on and off", C.accent2);
+tx(s, `${GR.elements_stateless} \u2192 ${GR.elements_memory}`, { x: 8.9, y: 3.25, w: 3.6, h: 1.0, fontSize: 44, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
+tx(s, "graph elements sent for review over 8 quarters", { x: 8.9, y: 4.2, w: 3.6, h: 0.7, fontSize: 14, color: C.accent5 });
+tx(s, `Investigator: ${MEM.investigator.steps_memory_off} \u2192 ${MEM.investigator.steps_memory_on} steps over ${MEM.investigator.invocations} investigations. Apex Q4 2025 tested 'over cap' first and was flagged as a repeat. Small, because tests are already short.`,
+  { x: 8.9, y: 5.0, w: 3.6, h: 1.55, fontSize: 13 });
+s.addNotes("Replay of all 32 periods in calendar order. The reviewer and analyst are simulated: the reviewer removes graph elements the gold graph does not contain, the analyst accepts a cause when it matches the answer key. Statuses are identical with memory on and off, which is the governance claim. The workload gain is in graph review, not in the agent: investigations already take 2-3 tool calls, so the learned order saves one step. Be honest that 7 investigations are too few for the bandit to learn much; the point is the mechanism and its guardrails.");
 
 // real filings
 s = slide("CONTENT", "Evaluation");
@@ -285,7 +342,7 @@ s.addNotes("This is why the effective-date rule halts on event-dependent thresho
 s = slide("CONTENT", "Implementation");
 T(s, "Path to production: shadow first, authority last");
 [["0", "Real-filing pilot", "10-20 EDGAR borrowers · LLM graph builder + full review · LLM extractor · single-prompt baseline · timed analysts"],
- ["1", "Shadow mode", "1-2 quarters alongside analysts; outputs unused; tune tolerances and halt rates"],
+ ["1", "Shadow mode", "1-2 quarters alongside analysts; outputs unused; memory written but not read; tune tolerances"],
  ["2", "Assisted production", "Humans sign; independent validation of extractor and graph builder (SR 11-7 principles)"],
  ["3", "Portfolio scale", "Full book; rating analytics; precedent search over the lender's own waiver memos"]].forEach(([k, h, d], i) => {
   const x = 0.6 + i * 3.1;
@@ -305,7 +362,7 @@ T(s, "What this does not show yet");
 const lim = [["Synthetic, templated documents", "Extraction and graph scores are near-perfect by construction and will fall on real filings"],
   ["LLM backends unevaluated", "Claude extractor, graph builder, investigator and single-prompt baseline are coded and switch on with an API key"],
   ["No analyst timing", "We count decisions, not minutes; the timing protocol is ready"],
-  ["Small sample", "4 borrowers, 32 quarters: per-case evidence, not rates"],
+  ["Small sample, simulated people", "32 quarters; memory replay uses a simulated reviewer and analyst; 7 investigations are too few for the bandit to learn much"],
   ["Closed set of causes", "A novel cause returns as unresolved, which is safe but needs a person"],
   ["Proxy agreements", "Public agreements are mostly bank-led syndicated deals"]];
 lim.forEach(([h, d], i) => {
@@ -319,7 +376,7 @@ s.addNotes("Say this plainly. The control evidence does not depend on realistic 
 // takeaways
 s = slide("CONTENT", "Close");
 T(s, "Three takeaways");
-[["Put the definitions in a graph and pick the version by date", "Most errors hide in amended definitions; chunk retrieval returned the superseded threshold"],
+[["Graph the definitions, date the versions, remember the reviews", `Chunk retrieval returned the superseded threshold; memory cut graph review from ${GR.elements_stateless} to ${GR.elements_memory} elements`],
  ["Let models propose, never decide", "Every number comes from code, every status from a rule, every determination from a named person"],
  ["Stopping is a feature", "Missing pages, undatable amendments and injected text halt the run instead of producing a confident wrong answer"]].forEach(([h, d], i) => {
   const y = 1.55 + i * 1.65;
@@ -334,7 +391,7 @@ s.addNotes("Close on the three ideas. Then hand to Q&A.");
 s = slide("DARK_TITLE", "Close");
 T(s, "Questions");
 s.addText([{ text: "Code, data, tests and evaluation: github.com/vidss04/covenant-monitoring", options: { breakLine: true } },
-  { text: "make test · make eval · make demo · make app", options: { fontSize: 14 } }], { placeholder: "body" });
+  { text: "make test · make eval · make demo-site · make app", options: { fontSize: 14 } }], { placeholder: "body" });
 s.addNotes("Likely questions: why not let the LLM compute (it cannot be validated like code); how the graph is reviewed at scale (review only changed sections); what happens on an equity cure (recorded, not simulated yet).");
 
 (async () => {

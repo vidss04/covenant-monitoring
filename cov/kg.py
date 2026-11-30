@@ -57,6 +57,12 @@ def load_documents(borrower, root: Path = None):
     return docs
 
 
+def doc_execution_date(doc):
+    """Execution date of an agreement document ('dated as of ...' in its preamble), ISO, or None."""
+    m = re.search(r"dated as of (" + DATE_TXT.replace("(January", "(?:January") + ")", doc["text"])
+    return _iso(m.group(1)) if m else None
+
+
 class RuleKGBuilder:
     name = "rule"
 
@@ -66,6 +72,11 @@ class RuleKGBuilder:
         self._base(G, base)
         for did in sorted(d for d in docs if d != "BASE"):
             self._amendment(G, docs[did])
+        return G
+
+    def add_document(self, G, doc):
+        """Incremental build: parse one new amendment into an existing (reviewed) graph."""
+        self._amendment(G, doc)
         return G
 
     # ------------------------------------------------------------------ base agreement

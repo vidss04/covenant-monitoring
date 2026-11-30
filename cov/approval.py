@@ -10,9 +10,10 @@ class AuthorityError(Exception):
 
 
 class ApprovalGate:
-    def __init__(self, audit, settings=None):
+    def __init__(self, audit, settings=None, memory=None):
         self.audit = audit
         self.settings = settings or load_settings()
+        self.memory = memory  # cov.memory.MemoryStore: written only here, after a decision is logged
 
     def _check(self, action, role):
         allowed = self.settings["authority"][action]
@@ -25,9 +26,24 @@ class ApprovalGate:
     def decide_finding(self, run, idx, decision, user, role, note=""):
         assert decision in ("accept", "reject")
         self._check("accept_finding", role)
-        return self.audit.append("decision", {"run_id": run["run_id"], "action": "finding", "finding_index": idx,
-                                              "finding": run["findings"][idx], "decision": decision,
-                                              "user": user, "role": role, "note": note})
+        entry = self.audit.append("decision", {"run_id": run["run_id"], "action": "finding", "finding_index": idx,
+                                               "finding": run["findings"][idx], "decision": decision,
+                                               "user": user, "role": role, "note": note})
+        if self.memory is not None and run.get("memory"):
+            self.memory.commit_finding_decision(run, entry)  # reward for the learned hypothesis order
+        return entry
+
+    def review_graph(self, run, user, role, corrections=(), note=""):
+        """Team review of the agreement-graph elements this run added or changed. Corrections are reviewer
+        edits (remove_edge / add_edge / remove_node / set_attr); memory stores them and re-applies them."""
+        self._check("approve_graph_change", role)
+        mem = run.get("memory") or {}
+        entry = self.audit.append("decision", {"run_id": run["run_id"], "action": "graph_review", "borrower": run["borrower"],
+                                               "period": run["period"], "elements_reviewed": mem.get("graph_review_pending", 0),
+                                               "corrections": list(corrections), "user": user, "role": role, "note": note})
+        if self.memory is not None:
+            self.memory.commit_graph_review(run, entry)
+        return entry
 
     def accept_value(self, run, field, value_source, user, role, note=""):
         self._check("accept_reextracted_value", role)
@@ -47,6 +63,9 @@ class ApprovalGate:
         decided = {d["finding_index"] for d in self._decisions(run["run_id"]) if d["action"] == "finding"}
         if open_items - decided:
             raise AuthorityError(f"open findings not yet decided: {sorted(open_items - decided)}")
+        if (run.get("memory") or {}).get("graph_review_pending") and not any(
+                d["action"] == "graph_review" for d in self._decisions(run["run_id"])):
+            raise AuthorityError("agreement-graph changes for this run have not been reviewed")
         needed_values = set(run.get("pending_value_acceptance", []))
         accepted = {d["field"] for d in self._decisions(run["run_id"]) if d["action"] == "accept_value"}
         if needed_values - accepted:
@@ -54,7 +73,7 @@ class ApprovalGate:
         action = {"BREACH": "declare_breach", "TIGHT": "sign_memo_tight", "COMPLIANT": "sign_memo_compliant"}[determination]
         self._check(action, role)
         if self.settings["separation_of_duties"]["memo_signer_must_differ_from_finding_reviewer"]:
-            reviewers = {d["user"] for d in self._decisions(run["run_id"]) if d["action"] in ("finding", "accept_value")}
+            reviewers = {d["user"] for d in self._decisions(run["run_id"]) if d["action"] in ("finding", "accept_value", "graph_review")}
             if user in reviewers:
                 raise AuthorityError("separation of duties: signer reviewed findings for this run")
         if determination != run["provisional_status"] and not note:

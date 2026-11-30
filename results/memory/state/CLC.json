@@ -1,0 +1,202 @@
+{
+ "beliefs": {
+  "addback_not_permitted": [
+   0,
+   0
+  ],
+  "addback_over_cap": [
+   0,
+   0
+  ],
+  "borrower_arithmetic_error": [
+   0,
+   0
+  ],
+  "extraction_error_suspected": [
+   1,
+   0
+  ],
+  "period_restatement_mismatch": [
+   0,
+   0
+  ],
+  "statement_certificate_mismatch": [
+   0,
+   0
+  ]
+ },
+ "borrower": "CLC",
+ "corrections": [],
+ "decisions": [
+  {
+   "accepted": true,
+   "cause": "extraction_error_suspected",
+   "decision_entry_hash": "9ae5b8c3b2fa6ecf58844f2072e062d7b641bff632273957c2755c4b2db0b88b",
+   "period": "2025-06-30",
+   "run_id": "49b41269-ccbb-41be-bf42-6deba471eade"
+  }
+ ],
+ "doc_hashes": {
+  "AMD1": "079d54c2f37d5b423506ab704796ad77a0a843d49d663bdd1c9991dba905f6ca",
+  "BASE": "c4b40c0db78a1e00ee90fb147736e2cb030925e6aa4423434da71c970599b10e"
+ },
+ "fingerprint": [
+  "addback:Non-Recurring Charges",
+  "addback:Transaction Costs",
+  "amended",
+  "cap:pct",
+  "cash_netting:capped",
+  "covenant:icr",
+  "covenant:leverage",
+  "debt_basis:secured"
+ ],
+ "graph": {
+  "directed": true,
+  "graph": {
+   "borrower": "CLC",
+   "borrower_name": "Cedar Logistics Corp.",
+   "builder": "rule"
+  },
+  "links": [
+   {
+    "rel": "permits",
+    "source": "term:Consolidated EBITDA",
+    "target": "addback:Non-Recurring Charges"
+   },
+   {
+    "rel": "permits",
+    "source": "term:Consolidated EBITDA",
+    "target": "addback:Transaction Costs"
+   },
+   {
+    "rel": "capped_by",
+    "source": "addback:Non-Recurring Charges",
+    "target": "cap:1.01(b):BASE"
+   },
+   {
+    "rel": "uses",
+    "source": "cov:senior_secured_net_leverage",
+    "target": "term:Consolidated EBITDA"
+   },
+   {
+    "rel": "has_threshold",
+    "source": "cov:senior_secured_net_leverage",
+    "target": "thr:senior_secured_net_leverage:BASE:thereafter"
+   },
+   {
+    "rel": "has_threshold",
+    "source": "cov:senior_secured_net_leverage",
+    "target": "thr:senior_secured_net_leverage:AMD1"
+   },
+   {
+    "rel": "uses",
+    "source": "cov:interest_coverage",
+    "target": "term:Consolidated EBITDA"
+   },
+   {
+    "rel": "sets",
+    "source": "amd:AMD1",
+    "target": "thr:senior_secured_net_leverage:AMD1"
+   }
+  ],
+  "multigraph": false,
+  "nodes": [
+   {
+    "doc": "BASE",
+    "id": "term:Consolidated EBITDA",
+    "page": 1,
+    "section": "1.01",
+    "type": "defined_term"
+   },
+   {
+    "doc": "BASE",
+    "id": "addback:Non-Recurring Charges",
+    "page": 1,
+    "section": "1.01",
+    "type": "addback"
+   },
+   {
+    "doc": "BASE",
+    "id": "addback:Transaction Costs",
+    "page": 1,
+    "section": "1.01",
+    "type": "addback"
+   },
+   {
+    "doc": "BASE",
+    "id": "term:Senior Secured Debt",
+    "page": 1,
+    "section": "1.01(g)",
+    "type": "defined_term"
+   },
+   {
+    "cash_cap": 15000.0,
+    "doc": "BASE",
+    "id": "netting:cash",
+    "page": 1,
+    "section": "1.01(h)",
+    "type": "netting"
+   },
+   {
+    "debt_basis": "secured",
+    "doc": "BASE",
+    "id": "cov:senior_secured_net_leverage",
+    "kind": "leverage",
+    "label": "Senior Secured Net Leverage Ratio",
+    "op": "max",
+    "page": 3,
+    "section": "7.1(a)",
+    "type": "covenant"
+   },
+   {
+    "doc": "BASE",
+    "id": "thr:senior_secured_net_leverage:BASE:thereafter",
+    "page": 3,
+    "section": "7.1(a)",
+    "through": null,
+    "type": "threshold",
+    "value": 3.75
+   },
+   {
+    "doc": "BASE",
+    "id": "cov:interest_coverage",
+    "kind": "icr",
+    "label": "Interest Coverage Ratio",
+    "op": "min",
+    "page": 3,
+    "section": "7.1(b)",
+    "threshold": 2.5,
+    "type": "covenant"
+   },
+   {
+    "cap_type": "pct",
+    "doc": "BASE",
+    "id": "cap:1.01(b):BASE",
+    "page": 1,
+    "section": "1.01(b)",
+    "type": "cap",
+    "value": 0.1
+   },
+   {
+    "doc": "AMD1",
+    "effective": null,
+    "effective_text": "This Amendment shall become effective on the first day of the first fiscal quarter commencing after the consummation of the Specified Acquisition (the \"Amendment Effective Date\"), and the amendments in Section 2 shall apply to each Test Period ending on or after the Amendment Effective Date.",
+    "execution": "2026-05-10",
+    "id": "amd:AMD1",
+    "page": 1,
+    "section": "A3",
+    "type": "amendment"
+   },
+   {
+    "doc": "AMD1",
+    "id": "thr:senior_secured_net_leverage:AMD1",
+    "page": 1,
+    "section": "A2(a)",
+    "through": null,
+    "type": "threshold",
+    "value": 3.5
+   }
+  ]
+ },
+ "version": 3
+}

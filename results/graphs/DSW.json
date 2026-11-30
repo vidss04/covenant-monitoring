@@ -1,0 +1,164 @@
+{
+ "directed": true,
+ "multigraph": false,
+ "graph": {
+  "borrower": "DSW",
+  "builder": "rule",
+  "borrower_name": "Delta Software Group, Inc."
+ },
+ "nodes": [
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "term:Consolidated EBITDA"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Non-Recurring Charges"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "type": "addback",
+   "doc": "BASE",
+   "section": "1.01",
+   "page": 1,
+   "id": "addback:Stock-Based Compensation"
+  },
+  {
+   "type": "defined_term",
+   "doc": "BASE",
+   "section": "1.01(g)",
+   "page": 1,
+   "id": "term:Total Debt"
+  },
+  {
+   "type": "netting",
+   "cash_cap": null,
+   "doc": "BASE",
+   "section": "1.01(h)",
+   "page": 1,
+   "id": "netting:cash"
+  },
+  {
+   "type": "covenant",
+   "label": "Total Net Leverage Ratio",
+   "op": "max",
+   "kind": "leverage",
+   "doc": "BASE",
+   "section": "6.10(a)",
+   "page": 3,
+   "debt_basis": "total",
+   "id": "cov:total_net_leverage"
+  },
+  {
+   "type": "threshold",
+   "value": 6.0,
+   "through": "2025-06-30",
+   "doc": "BASE",
+   "section": "6.10(a)",
+   "page": 3,
+   "id": "thr:total_net_leverage:BASE:2025-06-30"
+  },
+  {
+   "type": "threshold",
+   "value": 5.75,
+   "through": "2025-12-31",
+   "doc": "BASE",
+   "section": "6.10(a)",
+   "page": 3,
+   "id": "thr:total_net_leverage:BASE:2025-12-31"
+  },
+  {
+   "type": "threshold",
+   "value": 5.5,
+   "through": null,
+   "doc": "BASE",
+   "section": "6.10(a)",
+   "page": 3,
+   "id": "thr:total_net_leverage:BASE:thereafter"
+  },
+  {
+   "type": "covenant",
+   "label": "Interest Coverage Ratio",
+   "op": "min",
+   "kind": "icr",
+   "doc": "BASE",
+   "section": "6.10(b)",
+   "page": 3,
+   "threshold": 2.0,
+   "id": "cov:interest_coverage"
+  },
+  {
+   "type": "cap",
+   "cap_type": "pct",
+   "value": 0.125,
+   "doc": "BASE",
+   "section": "1.01(f)",
+   "page": 1,
+   "id": "cap:1.01(f):BASE"
+  }
+ ],
+ "links": [
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Non-Recurring Charges"
+  },
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Pro Forma Cost Savings"
+  },
+  {
+   "rel": "permits",
+   "source": "term:Consolidated EBITDA",
+   "target": "addback:Stock-Based Compensation"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Non-Recurring Charges",
+   "target": "cap:1.01(f):BASE"
+  },
+  {
+   "rel": "capped_by",
+   "source": "addback:Pro Forma Cost Savings",
+   "target": "cap:1.01(f):BASE"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:total_net_leverage",
+   "target": "term:Consolidated EBITDA"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_net_leverage",
+   "target": "thr:total_net_leverage:BASE:2025-06-30"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_net_leverage",
+   "target": "thr:total_net_leverage:BASE:2025-12-31"
+  },
+  {
+   "rel": "has_threshold",
+   "source": "cov:total_net_leverage",
+   "target": "thr:total_net_leverage:BASE:thereafter"
+  },
+  {
+   "rel": "uses",
+   "source": "cov:interest_coverage",
+   "target": "term:Consolidated EBITDA"
+  }
+ ]
+}

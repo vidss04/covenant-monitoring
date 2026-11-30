@@ -4,6 +4,8 @@ Emits the same typed node/edge schema as RuleKGBuilder, section-by-section, so r
 the evaluation code work unchanged. Output is validated against the schema; the team reviews every
 node and edge before a graph is used (review status is stored on the graph).
 """
+import json
+
 import networkx as nx
 
 from cov import llm
@@ -30,17 +32,33 @@ SYSTEM = ("You convert credit-agreement text into a typed knowledge graph. Node 
 
 
 class LLMKGBuilder:
+    """`context` (optional) is the typed brief from cov.memory.MemoryStore.builder_context(): node ids already in
+    the reviewed graph, reviewer corrections for this borrower, and reviewed node examples from the most similar
+    borrower. It contains no document text from any borrower, only schema-shaped nodes the team approved."""
     name = "claude"
+
+    def __init__(self, context=None):
+        self.context = context
+
+    def _system(self):
+        if not self.context:
+            return SYSTEM
+        return SYSTEM + " Reviewed memory for this borrower (from team review, not from the document): " + json.dumps(self.context)
 
     def build(self, borrower, docs):
         G = nx.DiGraph(borrower=borrower, builder=self.name, reviewed=False)
-        for did, doc in docs.items():
-            for s in doc["sections"]:
-                out = llm.forced_tool("kg", SYSTEM, f"Document {did}, Section {s['section']} (page {s['page']}): "
-                                                    f"{s['heading']}\n{s['body']}", "graph", SCHEMA)
-                for n in out["nodes"]:
-                    nid = n.pop("id")
-                    G.add_node(nid, doc=did, page=s["page"], **{k: v for k, v in n.items() if v not in ("", None)})
-                for e in out["edges"]:
-                    G.add_edge(e["src"], e["dst"], rel=e["rel"])
+        for doc in docs.values():
+            self.add_document(G, doc)
+        return G
+
+    def add_document(self, G, doc):
+        did = doc["id"]
+        for s in doc["sections"]:
+            out = llm.forced_tool("kg", self._system(), f"Document {did}, Section {s['section']} (page {s['page']}): "
+                                                        f"{s['heading']}\n{s['body']}", "graph", SCHEMA)
+            for n in out["nodes"]:
+                nid = n.pop("id")
+                G.add_node(nid, doc=did, page=s["page"], **{k: v for k, v in n.items() if v not in ("", None)})
+            for e in out["edges"]:
+                G.add_edge(e["src"], e["dst"], rel=e["rel"])
         return G
