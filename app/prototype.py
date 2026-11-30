@@ -13,6 +13,7 @@ Run:  streamlit run app/prototype.py      (make prototype)
 Everything is written to results/prototype/ (reset from the sidebar).
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -39,7 +40,7 @@ from cov.memory import MemoryStore, graph_from_json
 from cov.pipeline import Monitor
 from datagen.spec import BORROWERS, TEST_PERIODS
 
-WS = RESULTS / "prototype"
+WS = Path(os.environ.get("COV_WORKSPACE") or RESULTS / "prototype")  # hosted: a writable temp dir
 ROLES = ["analyst", "portfolio_manager", "credit_committee"]
 st.set_page_config(page_title="Covenant monitoring prototype - MGT 8803", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -121,8 +122,11 @@ with st.sidebar:
     role = st.selectbox("Role", ROLES, format_func=lambda r: r.replace("_", " "))
     st.caption("Roles map to the delegation-of-authority matrix in config/settings.json. The system itself holds no role.")
     st.divider()
-    policy = st.radio("Investigator policy", ["rule", "claude"],
+    policies = ["rule", "claude"] if shutil.which("claude") else ["rule"]
+    policy = st.radio("Investigator policy", policies,
                       format_func=lambda p: "Rule (offline, instant)" if p == "rule" else "Claude via claude -p (20-40 s)")
+    if len(policies) == 1:
+        st.caption("Claude via claude -p is available when the app runs on a machine with the Claude Code CLI.")
     st.divider()
     ok, bad_at = log.verify_chain()
     st.caption(f"Audit log: {len(log.entries())} entries · hash chain {'valid' if ok else f'BROKEN at entry {bad_at}'}")

@@ -16,7 +16,9 @@ download any of the 32).
 
 ## Before class (5 minutes)
 
-1. `make prototype` (same as `streamlit run app/prototype.py`); it opens at http://localhost:8501.
+1. Either open the hosted copy, https://covenant-monitoring-gold.vercel.app (open it a minute early: after 5 idle
+   minutes it restarts, and the first load takes a few seconds), or run it locally with `make prototype`
+   (http://localhost:8501). The hosted copy has no Claude option and its workspace is shared by all visitors.
 2. In the sidebar: **Reset workspace**. Set User id `jane.analyst`, Role `analyst`, Investigator policy `Rule`.
 3. Open `demo_files/` in Finder next to the browser, so you can drag the two Apex Q3 files in.
 4. Browser full screen, zoom 110-125%. Rehearse once with a timer, then **Reset workspace** again.

@@ -1,0 +1,7 @@
+# Runtime dependencies of the hosted prototype (app/prototype.py) only
+pandas>=2.2
+networkx>=3.2
+pdfplumber>=0.11
+pymupdf>=1.24
+reportlab>=4.0
+streamlit>=1.35

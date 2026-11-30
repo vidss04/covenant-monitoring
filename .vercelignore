@@ -1,0 +1,13 @@
+.venv
+.git
+**/__pycache__
+results
+report
+docs
+tests
+eval
+scripts
+data_real
+*.pptx
+*.docx
+*.pdf.bak

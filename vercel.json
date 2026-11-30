@@ -1,0 +1,8 @@
+{
+  "services": {
+    "prototype": { "root": ".", "runtime": "container" }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": { "service": "prototype" } }
+  ]
+}

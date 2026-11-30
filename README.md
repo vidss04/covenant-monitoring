@@ -48,6 +48,11 @@ make prototype # working prototype: upload a package, see the result, decide in 
 make demo-site # one-case walkthrough page (streamlit run app/demo_app.py)
 ```
 
+Hosted prototype: https://covenant-monitoring-gold.vercel.app (Vercel container service, Beta; `Dockerfile`,
+`vercel.json`, `requirements-app.txt`). Redeploy with `vercel deploy --prod` from the repo root. The hosted copy uses
+the rule investigator only (no `claude` CLI there), keeps its workspace in a temp folder that all visitors share, and
+restarts empty after about 5 idle minutes.
+
 Optional LLM backends. By default they call the Claude Code CLI (`claude -p`, structured JSON output, all tools off),
 so a Claude login is enough; set `COV_LLM_TRANSPORT=anthropic_sdk` and `ANTHROPIC_API_KEY` to use the API instead.
 
