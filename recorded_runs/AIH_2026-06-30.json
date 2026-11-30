@@ -1,0 +1,105 @@
+{
+ "borrower": "AIH",
+ "period": "2026-06-30",
+ "recorded_at_utc": "2026-11-30T21:10:46Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "d1f86b9f967a46429cf7599ac6a6d9eae34b7235f9897045f0f81d831c84683b",
+  "certificate.pdf": "6a5659887d155ce944ca17b5a63653d4ce0d962fb35496018d27847277da3c60"
+ },
+ "provisional_status": "TIGHT",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "cons_ebitda",
+     "engine": 43120.0,
+     "certificate": 46120.0,
+     "diff": 3000.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.0376,
+     "certificate": 3.77,
+     "diff": -0.2676,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "check_certificate_arithmetic",
+   "args": {},
+   "result": {
+    "stated_cons_ebitda": 46120.0,
+    "sum_of_components": 43120.0,
+    "diff": 3000.0
+   },
+   "reason": "Check whether certificate EBITDA equals the sum of its own components."
+  },
+  {
+   "step": 3,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "cons_ebitda",
+      "cause": "borrower_arithmetic_error",
+      "explanation": "The certificate states Consolidated EBITDA of 46,120. Its own components sum to 43,120, which matches the engine. The 3,000 difference is a footing error on the certificate.",
+      "citations": [
+       "Compliance certificate p.2"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "borrower_arithmetic_error",
+      "explanation": "The certificate's leverage ratio of 3.77 uses the overstated EBITDA of 46,120. The engine's 4.0376 uses 43,120. The ratio gap follows from the EBITDA footing error and has no separate cause.",
+      "citations": [
+       "Compliance certificate p.3",
+       "Compliance certificate p.2"
+      ]
+     }
+    ]
+   },
+   "reason": "The certificate's stated EBITDA doesn't equal the sum of its own components, which explains both gaps."
+  }
+ ],
+ "findings": [
+  {
+   "component": "cons_ebitda",
+   "cause": "borrower_arithmetic_error",
+   "explanation": "The certificate states Consolidated EBITDA of 46,120. Its own components sum to 43,120, which matches the engine. The 3,000 difference is a footing error on the certificate.",
+   "citations": [
+    "Compliance certificate p.2"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "borrower_arithmetic_error",
+   "explanation": "The certificate's leverage ratio of 3.77 uses the overstated EBITDA of 46,120. The engine's 4.0376 uses 43,120. The ratio gap follows from the EBITDA footing error and has no separate cause.",
+   "citations": [
+    "Compliance certificate p.3",
+    "Compliance certificate p.2"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "borrower_arithmetic_error"
+ ],
+ "rule_steps": 2,
+ "same_causes_as_rule": true,
+ "model_calls": 3,
+ "wall_seconds": 11.3,
+ "cost_usd_list_equivalent": 0.0254
+}

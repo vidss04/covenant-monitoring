@@ -1,0 +1,172 @@
+{
+ "borrower": "BHS",
+ "period": "2024-12-31",
+ "recorded_at_utc": "2026-11-30T21:11:03Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "b80e24563f4a036319f268d1bc02fb3520d2c7aaaadbb8a171e0680a79ad1493",
+  "certificate.pdf": "35e721b226f67963114e76db158da25bbf00b0b74c3523db685b859ceea4c822"
+ },
+ "provisional_status": "COMPLIANT",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "addback::Run-Rate Synergies",
+     "engine": 0.0,
+     "certificate": 3500.0,
+     "diff": 3500.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2,
+     "engine_reason": "not_permitted"
+    },
+    {
+     "component": "cons_ebitda",
+     "engine": 64500.0,
+     "certificate": 68000.0,
+     "diff": 3500.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.0,
+     "certificate": 3.79,
+     "diff": -0.21,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "get_addback_terms",
+   "args": {
+    "name": "Run-Rate Synergies"
+   },
+   "result": {
+    "addback": "Run-Rate Synergies",
+    "permitted_by_governing_definition": false,
+    "governing_versions": [
+     "BASE"
+    ],
+    "cap": null,
+    "evidence": [
+     [
+      "BASE",
+      "1.01",
+      1
+     ],
+     [
+      "BASE",
+      "1.01(d)",
+      1
+     ],
+     [
+      "BASE",
+      "1.01(e)",
+      1
+     ]
+    ]
+   },
+   "reason": "Engine says not_permitted; check the governing definition for this add-back."
+  },
+  {
+   "step": 3,
+   "tool": "check_certificate_arithmetic",
+   "args": {},
+   "result": {
+    "stated_cons_ebitda": 68000.0,
+    "sum_of_components": 68000.0,
+    "diff": 0.0
+   },
+   "reason": "Verify whether the certificate's EBITDA equals the sum of its components."
+  },
+  {
+   "step": 4,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "addback::Run-Rate Synergies",
+      "cause": "addback_not_permitted",
+      "explanation": "The certificate (p.2) claims a 3,500 Run-Rate Synergies add-back. The governing definition (BASE) does not permit it, and no cap applies. The engine allows 0.",
+      "citations": [
+       "BASE 1.01 p.1",
+       "BASE 1.01(d) p.1",
+       "BASE 1.01(e) p.1",
+       "certificate p.2"
+      ]
+     },
+     {
+      "component": "cons_ebitda",
+      "cause": "addback_not_permitted",
+      "explanation": "The 3,500 gap (engine 64,500 vs certificate 68,000) equals the disallowed add-back. The certificate's components sum to its stated EBITDA, so this is not an arithmetic error.",
+      "citations": [
+       "certificate p.2",
+       "BASE 1.01"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "addback_not_permitted",
+      "explanation": "The certificate's leverage ratio is 3.79 and the engine's is 4.00. The difference comes from the overstated EBITDA in the denominator, which is a downstream effect of the disallowed add-back.",
+      "citations": [
+       "certificate p.3",
+       "certificate p.2"
+      ]
+     }
+    ]
+   },
+   "reason": "The Run-Rate Synergies add-back explains all three gaps."
+  }
+ ],
+ "findings": [
+  {
+   "component": "addback::Run-Rate Synergies",
+   "cause": "addback_not_permitted",
+   "explanation": "The certificate (p.2) claims a 3,500 Run-Rate Synergies add-back. The governing definition (BASE) does not permit it, and no cap applies. The engine allows 0.",
+   "citations": [
+    "BASE 1.01 p.1",
+    "BASE 1.01(d) p.1",
+    "BASE 1.01(e) p.1",
+    "certificate p.2"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "cons_ebitda",
+   "cause": "addback_not_permitted",
+   "explanation": "The 3,500 gap (engine 64,500 vs certificate 68,000) equals the disallowed add-back. The certificate's components sum to its stated EBITDA, so this is not an arithmetic error.",
+   "citations": [
+    "certificate p.2",
+    "BASE 1.01"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "addback_not_permitted",
+   "explanation": "The certificate's leverage ratio is 3.79 and the engine's is 4.00. The difference comes from the overstated EBITDA in the denominator, which is a downstream effect of the disallowed add-back.",
+   "citations": [
+    "certificate p.3",
+    "certificate p.2"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "addback_not_permitted"
+ ],
+ "rule_steps": 2,
+ "same_causes_as_rule": true,
+ "model_calls": 4,
+ "wall_seconds": 16.0,
+ "cost_usd_list_equivalent": 0.0369
+}

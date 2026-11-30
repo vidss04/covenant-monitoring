@@ -27,7 +27,11 @@ class LLMError(Exception):
 
 
 def transport():
-    return os.environ.get("COV_LLM_TRANSPORT") or load_settings()["agent"].get("llm_transport", "claude_cli")
+    """Explicit choice (env, then config) wins; with no claude CLI but an API key (e.g. the hosted site), use the API."""
+    t = os.environ.get("COV_LLM_TRANSPORT") or load_settings()["agent"].get("llm_transport", "claude_cli")
+    if t == "claude_cli" and not shutil.which("claude") and os.environ.get("ANTHROPIC_API_KEY"):
+        return "anthropic_sdk"
+    return t
 
 
 def available():
@@ -90,6 +94,7 @@ def forced_tool(purpose, system, user, tool_name, schema, **kw):
     """Structured output: a dict validated against `schema`, on either transport."""
     if transport() == "claude_cli":
         return cli_structured(purpose, system, user, schema)
+    kw.setdefault("model", cli_model())  # same model on both transports
     resp = call(purpose, system=system, messages=[{"role": "user", "content": user}],
                 tools=[{"name": tool_name, "description": "Return the structured result.", "input_schema": schema}],
                 tool_choice={"type": "tool", "name": tool_name}, **kw)

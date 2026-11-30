@@ -85,11 +85,15 @@ ACTION_SCHEMA = {
 }
 
 
-class ClaudeCLIInvestigator:
-    """ReAct policy through `claude -p` (no API key). Each step is one stateless CLI call that sees the task, the
-    tool results so far (typed JSON only) and the memory brief, and returns one JSON action. The Toolbox enforces the
-    step budget and is read-only; causes outside the closed set are rejected in code."""
-    name = "claude_cli"
+class ClaudeStepInvestigator:
+    """ReAct policy, one structured model call per step, on either transport: `claude -p` (Claude Code login) or the
+    Anthropic API (ANTHROPIC_API_KEY, used on the hosted site). Each call sees the task, the tool results so far
+    (typed JSON only) and the memory brief, and returns one JSON action. The Toolbox enforces the step budget and is
+    read-only; causes outside the closed set are rejected in code."""
+
+    @property
+    def name(self):
+        return "claude_cli" if llm.transport() == "claude_cli" else "claude_api"
 
     def investigate(self, tb):
         brief = tb.ctx.get("memory_brief")
@@ -100,7 +104,7 @@ class ClaudeCLIInvestigator:
                         + (f"Borrower memory (analyst decisions only): {json.dumps(brief)}\n" if brief else "")
                         + f"Tool results so far: {json.dumps(history, default=str)}\n"
                         + f"Steps used: {len(tb.trace)} of {tb.budget}. Choose the next action.")
-                a = llm.cli_structured("agent_step", CLI_SYSTEM, user, ACTION_SCHEMA)
+                a = llm.forced_tool("agent_step", CLI_SYSTEM, user, "next_action", ACTION_SCHEMA)
                 reasons.append(a.get("reason", ""))
                 if a["action"] == "submit_findings":
                     out = []
@@ -128,3 +132,6 @@ class ClaudeCLIInvestigator:
         except BudgetExceeded:
             return [{"component": "*", "cause": "unresolved", "citations": [],
                      "explanation": f"step budget of {tb.budget} exhausted"}]
+
+
+ClaudeCLIInvestigator = ClaudeStepInvestigator  # earlier name, kept for scripts that import it

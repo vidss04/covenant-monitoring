@@ -1,0 +1,140 @@
+{
+ "borrower": "BHS",
+ "period": "2025-12-31",
+ "recorded_at_utc": "2026-11-30T21:11:54Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "eaa1922b520f6baf955f00026cac49ee55c36b94fa372aba186ec583d071a107",
+  "certificate.pdf": "e8a4a477715462770e4a00ac48dfd87a092f047c86e6d03ad2d411360ff013d0"
+ },
+ "provisional_status": "COMPLIANT",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "debt",
+     "engine": 283200.0,
+     "certificate": 240700.0,
+     "diff": -42500.0,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.3502,
+     "certificate": 3.7,
+     "diff": -0.6502,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "compare_statement_to_certificate",
+   "args": {
+    "component": "debt"
+   },
+   "result": {
+    "statement": 283200.0,
+    "certificate": 240700.0,
+    "diff": -42500.0,
+    "cert_page": 3
+   },
+   "reason": "Debt differs by 42,500; check whether the statement debt matches the certificate."
+  },
+  {
+   "step": 3,
+   "tool": "xbrl_tieout",
+   "args": {
+    "field": "total_debt"
+   },
+   "result": {
+    "extracted": 283200.0,
+    "xbrl": 283200.0,
+    "tied": true,
+    "page": 2
+   },
+   "reason": "Check whether the statement debt of 283,200 ties to XBRL, to see if the certificate's 240,700 is the outlier."
+  },
+  {
+   "step": 4,
+   "tool": "check_certificate_arithmetic",
+   "args": {},
+   "result": {
+    "stated_cons_ebitda": 65100.0,
+    "sum_of_components": 65100.0,
+    "diff": 0.0
+   },
+   "reason": "Check whether certificate figures are internally consistent."
+  },
+  {
+   "step": 5,
+   "tool": "check_period_consistency",
+   "args": {},
+   "result": [],
+   "reason": "Check whether a prior-period restatement explains the debt gap."
+  },
+  {
+   "step": 6,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "debt",
+      "cause": "statement_certificate_mismatch",
+      "explanation": "Statement debt of 283,200 ties to XBRL total_debt (page 2). The certificate reports 240,700 (page 3), a gap of 42,500. The certificate's EBITDA arithmetic is internally consistent (65,100) and there are no period restatements. This points to the certificate's debt figure differing from the financial statements. I could not identify why, for example whether cash was netted or a debt item was excluded.",
+      "citations": [
+       "certificate p.3",
+       "statements/XBRL p.2"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "statement_certificate_mismatch",
+      "explanation": "Engine leverage is 4.3502x against 3.7x on the certificate. The gap comes from the debt difference: 283,200 / 65,100 = 4.35x, and 240,700 / 65,100 = 3.70x. EBITDA is the same in both, so no separate cause applies.",
+      "citations": [
+       "certificate p.3"
+      ]
+     }
+    ]
+   },
+   "reason": "Debt gap is explained as a statement/certificate mismatch; leverage follows from it."
+  }
+ ],
+ "findings": [
+  {
+   "component": "debt",
+   "cause": "statement_certificate_mismatch",
+   "explanation": "Statement debt of 283,200 ties to XBRL total_debt (page 2). The certificate reports 240,700 (page 3), a gap of 42,500. The certificate's EBITDA arithmetic is internally consistent (65,100) and there are no period restatements. This points to the certificate's debt figure differing from the financial statements. I could not identify why, for example whether cash was netted or a debt item was excluded.",
+   "citations": [
+    "certificate p.3",
+    "statements/XBRL p.2"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "statement_certificate_mismatch",
+   "explanation": "Engine leverage is 4.3502x against 3.7x on the certificate. The gap comes from the debt difference: 283,200 / 65,100 = 4.35x, and 240,700 / 65,100 = 3.70x. EBITDA is the same in both, so no separate cause applies.",
+   "citations": [
+    "certificate p.3"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "statement_certificate_mismatch"
+ ],
+ "rule_steps": 3,
+ "same_causes_as_rule": true,
+ "model_calls": 6,
+ "wall_seconds": 30.5,
+ "cost_usd_list_equivalent": 0.0635
+}

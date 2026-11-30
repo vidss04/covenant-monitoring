@@ -1,0 +1,107 @@
+{
+ "borrower": "DSW",
+ "period": "2025-12-31",
+ "recorded_at_utc": "2026-11-30T21:12:07Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "d57147ef349705a897644f43e4776b0ae4ff2c066b3f835e800055408113c883",
+  "certificate.pdf": "2ca054456257b37bd1767dd3e1ffc393668c16e29af42dbd347d1774f78e7ef5"
+ },
+ "provisional_status": "COMPLIANT",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "cons_ebitda",
+     "engine": 54400.0,
+     "certificate": 56400.0,
+     "diff": 2000.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.9449,
+     "certificate": 4.77,
+     "diff": -0.1749,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "check_certificate_arithmetic",
+   "args": {},
+   "result": {
+    "stated_cons_ebitda": 56400.0,
+    "sum_of_components": 54400.0,
+    "diff": 2000.0
+   },
+   "reason": "Check whether the certificate's EBITDA equals the sum of its own components, since the $2,000 gap is in cons_ebitda."
+  },
+  {
+   "step": 3,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "cons_ebitda",
+      "cause": "borrower_arithmetic_error",
+      "explanation": "The certificate states Consolidated EBITDA of 56,400. Its own components sum to 54,400, which matches the engine. The 2,000 difference is a footing error in the certificate.",
+      "citations": [
+       "Certificate page 2",
+       "check_certificate_arithmetic: stated 56,400 vs component sum 54,400"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "borrower_arithmetic_error",
+      "explanation": "The leverage ratio gap follows from the EBITDA overstatement. Implied debt is about 269,000, which gives 4.94x on 54,400 and 4.77x on 56,400. No separate debt discrepancy was found.",
+      "citations": [
+       "Certificate page 3",
+       "check_certificate_arithmetic: 2,000 diff"
+      ]
+     }
+    ]
+   },
+   "reason": "The certificate's stated EBITDA exceeds the sum of its own components by exactly the engine gap, which explains both discrepancies."
+  }
+ ],
+ "findings": [
+  {
+   "component": "cons_ebitda",
+   "cause": "borrower_arithmetic_error",
+   "explanation": "The certificate states Consolidated EBITDA of 56,400. Its own components sum to 54,400, which matches the engine. The 2,000 difference is a footing error in the certificate.",
+   "citations": [
+    "Certificate page 2",
+    "check_certificate_arithmetic: stated 56,400 vs component sum 54,400"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "borrower_arithmetic_error",
+   "explanation": "The leverage ratio gap follows from the EBITDA overstatement. Implied debt is about 269,000, which gives 4.94x on 54,400 and 4.77x on 56,400. No separate debt discrepancy was found.",
+   "citations": [
+    "Certificate page 3",
+    "check_certificate_arithmetic: 2,000 diff"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "borrower_arithmetic_error"
+ ],
+ "rule_steps": 2,
+ "same_causes_as_rule": true,
+ "model_calls": 3,
+ "wall_seconds": 11.9,
+ "cost_usd_list_equivalent": 0.0255
+}

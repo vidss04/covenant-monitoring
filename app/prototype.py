@@ -93,6 +93,20 @@ def run_package(bid, period, pkg_dir, use_xbrl, policy):
                "llm_cost_usd": round(sum(c.get("cost_usd") or 0 for c in calls), 4)}
 
 
+RECORDED = ROOT / "recorded_runs"
+
+
+def recorded_claude_run(run, use_xbrl):
+    """Claude's run recorded locally with claude -p on byte-identical files (app/record_claude_runs.py), if any."""
+    idx = RECORDED / "index.json"
+    h = run.get("input_hashes", {})
+    if not idx.exists() or "financials.pdf" not in h or "certificate.pdf" not in h:
+        return None
+    k = f"{h['financials.pdf'][:16]}-{h['certificate.pdf'][:16]}-{'xbrl' if use_xbrl else 'private'}"
+    name = json.loads(idx.read_text()).get(k)
+    return json.loads((RECORDED / name).read_text()) if name else None
+
+
 def decisions(run_id):
     return [e["payload"] for e in log.entries() if e["kind"] in ("decision", "determination")
             and e["payload"].get("run_id") == run_id]
@@ -126,7 +140,8 @@ with st.sidebar:
     policy = st.radio("Investigator policy", policies,
                       format_func=lambda p: "Rule (offline, instant)" if p == "rule" else "Claude via claude -p (20-40 s)")
     if len(policies) == 1:
-        st.caption("Claude via claude -p is available when the app runs on a machine with the Claude Code CLI.")
+        st.caption("Live Claude runs need the Claude Code CLI (run the app locally). Here, Claude's runs recorded with "
+                   "claude -p are shown for the benchmark packages, e.g. those in demo_files/.")
     st.divider()
     ok, bad_at = log.verify_chain()
     st.caption(f"Audit log: {len(log.entries())} entries · hash chain {'valid' if ok else f'BROKEN at entry {bad_at}'}")
@@ -260,6 +275,20 @@ with tab_run:
                         f"budget {run['settings']['step_budget']}")
             st.code("\n".join(f"step {t['step']}  {t['tool']}({', '.join(repr(v) for v in t['args'].values()) if t['tool'] != 'submit_findings' else '...'})"
                               + (f"   # {t['reason']}" if t.get("reason") else "") for t in run["agent_trace"]), language=None)
+
+        rec = recorded_claude_run(run, meta["use_xbrl"]) if meta["policy"] != "claude" else None
+        if rec:
+            with st.expander(f"Claude on this same package (recorded with claude -p, {rec['recorded_at_utc'][:10]}): "
+                             f"{'same cause as the rule policy' if rec['same_causes_as_rule'] else 'different cause from the rule policy'}",
+                             expanded=False):
+                st.caption(f"{rec['model']} · {rec['model_calls']} model calls · {rec['wall_seconds']} s. Same read-only tools "
+                           "and closed set of causes; recorded on a fresh workspace and replayed here, not run live. "
+                           "The status above is still the engine's.")
+                st.code("\n".join(f"step {t['step']}  {t['tool']}({', '.join(repr(v) for v in t['args'].values()) if t['tool'] != 'submit_findings' else '...'})"
+                                  + (f"   # {t['reason']}" if t.get("reason") else "") for t in rec["trace"]), language=None)
+                for f in rec["findings"]:
+                    st.markdown(f"- **{f['cause'].replace('_', ' ')}** · {f['component'].replace('addback::', 'add-back: ')}: "
+                                f"{f.get('explanation', '')}  \n  Cites: {', '.join(f.get('citations', []))}")
 
         # ---------------- decisions
         st.divider()

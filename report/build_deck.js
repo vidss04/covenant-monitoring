@@ -360,7 +360,7 @@ s.addNotes("Integration points: data room / email intake, document repository, m
 s = slide("CONTENT", "Close");
 T(s, "What this does not show yet");
 const lim = [["Synthetic, templated documents", "Extraction and graph scores are near-perfect by construction and will fall on real filings"],
-  ["LLM backends unevaluated", "All run via claude -p; only the Claude investigator has been tried, on one case (same cause as the rule policy)"],
+  ["LLM backends unevaluated", "All run via claude -p; only the Claude investigator has been tried: same cause as the rule policy on all 7 investigated quarters"],
   ["No analyst timing", "We count decisions, not minutes; the timing protocol is ready"],
   ["Small sample, simulated people", "32 quarters; memory replay uses a simulated reviewer and analyst; 7 investigations are too few for the bandit to learn much"],
   ["Closed set of causes", "A novel cause returns as unresolved, which is safe but needs a person"],

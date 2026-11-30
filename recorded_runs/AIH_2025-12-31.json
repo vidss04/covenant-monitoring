@@ -1,0 +1,176 @@
+{
+ "borrower": "AIH",
+ "period": "2025-12-31",
+ "recorded_at_utc": "2026-11-30T21:10:34Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "55a9d51c5f4514e5289b1e290bfdfd5d7130d4740809a10d0d7a94eed3025a41",
+  "certificate.pdf": "1963a0b9bec0e9eb18778a5efc5568a0da79295a32f5bea332f2a412fad8d73c"
+ },
+ "provisional_status": "BREACH",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "addback::Pro Forma Cost Savings",
+     "engine": 830.0,
+     "certificate": 4100.0,
+     "diff": 3270.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2,
+     "engine_reason": "group_over_cap"
+    },
+    {
+     "component": "cons_ebitda",
+     "engine": 46230.0,
+     "certificate": 49500.0,
+     "diff": 3270.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.3997,
+     "certificate": 4.11,
+     "diff": -0.2897,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "check_cap",
+   "args": {
+    "name": "Pro Forma Cost Savings"
+   },
+   "result": {
+    "name": "Pro Forma Cost Savings",
+    "claimed": 4100.0,
+    "permitted": 830.0,
+    "cap_id": "cap:1.01(c):BASE",
+    "reason": "group_over_cap",
+    "cap_citation": "BASE:1.01(c)"
+   },
+   "reason": "Engine flagged group_over_cap on this add-back; verify claimed vs permitted amount."
+  },
+  {
+   "step": 3,
+   "tool": "get_addback_terms",
+   "args": {
+    "name": "Pro Forma Cost Savings"
+   },
+   "result": {
+    "addback": "Pro Forma Cost Savings",
+    "permitted_by_governing_definition": true,
+    "governing_versions": [
+     "BASE",
+     "AMD1"
+    ],
+    "cap": {
+     "cap_type": "pct",
+     "value": 0.15,
+     "section": "1.01(c)",
+     "doc": "BASE"
+    },
+    "evidence": [
+     [
+      "BASE",
+      "1.01",
+      1
+     ],
+     [
+      "BASE",
+      "1.01(c)",
+      1
+     ]
+    ]
+   },
+   "reason": "Confirm the governing definition and cap for the over-cap add-back."
+  },
+  {
+   "step": 4,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "addback::Pro Forma Cost Savings",
+      "cause": "addback_over_cap",
+      "explanation": "The certificate claims 4,100 for Pro Forma Cost Savings. The governing definition permits the add-back but caps it at 15% under BASE 1.01(c), which allows 830. The excess is 3,270.",
+      "citations": [
+       "BASE:1.01(c)",
+       "BASE \u00a71.01 p.1",
+       "certificate p.2"
+      ]
+     },
+     {
+      "component": "cons_ebitda",
+      "cause": "addback_over_cap",
+      "explanation": "The 3,270 gap between engine EBITDA (46,230) and certificate EBITDA (49,500) equals the Pro Forma Cost Savings excess over the cap.",
+      "citations": [
+       "BASE:1.01(c)",
+       "certificate p.2"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "addback_over_cap",
+      "explanation": "The engine's leverage ratio is 4.3997x and the certificate's is 4.11x. The gap follows from the overstated EBITDA denominator, which comes from the over-cap add-back.",
+      "citations": [
+       "BASE:1.01(c)",
+       "certificate p.3"
+      ]
+     }
+    ]
+   },
+   "reason": "The over-cap add-back explains the full EBITDA gap and the leverage ratio gap."
+  }
+ ],
+ "findings": [
+  {
+   "component": "addback::Pro Forma Cost Savings",
+   "cause": "addback_over_cap",
+   "explanation": "The certificate claims 4,100 for Pro Forma Cost Savings. The governing definition permits the add-back but caps it at 15% under BASE 1.01(c), which allows 830. The excess is 3,270.",
+   "citations": [
+    "BASE:1.01(c)",
+    "BASE \u00a71.01 p.1",
+    "certificate p.2"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "cons_ebitda",
+   "cause": "addback_over_cap",
+   "explanation": "The 3,270 gap between engine EBITDA (46,230) and certificate EBITDA (49,500) equals the Pro Forma Cost Savings excess over the cap.",
+   "citations": [
+    "BASE:1.01(c)",
+    "certificate p.2"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "addback_over_cap",
+   "explanation": "The engine's leverage ratio is 4.3997x and the certificate's is 4.11x. The gap follows from the overstated EBITDA denominator, which comes from the over-cap add-back.",
+   "citations": [
+    "BASE:1.01(c)",
+    "certificate p.3"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "addback_over_cap"
+ ],
+ "rule_steps": 3,
+ "same_causes_as_rule": true,
+ "model_calls": 4,
+ "wall_seconds": 14.9,
+ "cost_usd_list_equivalent": 0.0376
+}

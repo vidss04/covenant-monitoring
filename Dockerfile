@@ -10,6 +10,7 @@ COPY datagen datagen
 COPY config config
 COPY data data
 COPY demo_files demo_files
+COPY recorded_runs recorded_runs
 ENV COV_WORKSPACE=/tmp/prototype PYTHONUNBUFFERED=1
 EXPOSE 80
 CMD streamlit run app/prototype.py --server.port=${PORT:-80} --server.address=0.0.0.0 --server.headless=true \

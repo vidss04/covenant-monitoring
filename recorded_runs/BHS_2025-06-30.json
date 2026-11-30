@@ -1,0 +1,154 @@
+{
+ "borrower": "BHS",
+ "period": "2025-06-30",
+ "recorded_at_utc": "2026-11-30T21:11:23Z",
+ "transport": "claude_cli",
+ "model": "claude-sonnet-5-5",
+ "use_xbrl": true,
+ "input_hashes": {
+  "financials.pdf": "682a6b5b57241780331853b7fbcd84c53b777542ac2bdb70b21a71dd726b827a",
+  "certificate.pdf": "2e7ac5a10b182126b38574b7abe28ebe4abda3eb4a10d3521f8440e948d83e5c"
+ },
+ "provisional_status": "COMPLIANT",
+ "trace": [
+  {
+   "step": 1,
+   "tool": "list_discrepancies",
+   "args": {},
+   "result": [
+    {
+     "component": "ebitda_pre",
+     "engine": 57900.0,
+     "certificate": 59400.0,
+     "diff": 1500.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "cons_ebitda",
+     "engine": 63300.0,
+     "certificate": 64800.0,
+     "diff": 1500.0,
+     "exceeds_tolerance": true,
+     "cert_page": 2
+    },
+    {
+     "component": "lev_ratio",
+     "engine": 4.1501,
+     "certificate": 4.05,
+     "diff": -0.1001,
+     "exceeds_tolerance": true,
+     "cert_page": 3
+    }
+   ],
+   "reason": "Start by listing components where engine and certificate differ."
+  },
+  {
+   "step": 2,
+   "tool": "compare_statement_to_certificate",
+   "args": {
+    "component": "ebitda_pre"
+   },
+   "result": {
+    "statement": 57900.0,
+    "certificate": 59400.0,
+    "diff": 1500.0,
+    "cert_page": 2
+   },
+   "reason": "ebitda_pre differs by 1500; check whether the statement supports the certificate value."
+  },
+  {
+   "step": 3,
+   "tool": "check_period_consistency",
+   "args": {},
+   "result": [
+    {
+     "quarter": "2025-03-31",
+     "line": "operating_income",
+     "current_package": 10200.0,
+     "prior_package": 11700.0,
+     "delta": -1500.0,
+     "current_page": 1,
+     "prior_period": "2025-03-31"
+    }
+   ],
+   "reason": "Check whether quarterly figures were restated versus the prior package, which could explain the ebitda_pre gap."
+  },
+  {
+   "step": 4,
+   "tool": "submit_findings",
+   "args": {
+    "findings": [
+     {
+      "component": "ebitda_pre",
+      "cause": "period_restatement_mismatch",
+      "explanation": "Q1 2025 (2025-03-31) operating income is 10,200 in the current package and was 11,700 in the prior package, a change of -1,500. The certificate's EBITDA pre-add-backs is 1,500 higher than the statement-based figure (59,400 vs 57,900). That matches the restated amount, so the certificate appears to use the prior-package figure.",
+      "citations": [
+       "current package p.1 (operating_income Q1 2025)",
+       "certificate p.2 (ebitda_pre)"
+      ]
+     },
+     {
+      "component": "cons_ebitda",
+      "cause": "period_restatement_mismatch",
+      "explanation": "The 1,500 gap in Consolidated EBITDA (63,300 vs 64,800) equals the ebitda_pre gap. The add-backs therefore appear to agree, and the difference is carried through from the restated Q1 2025 operating income.",
+      "citations": [
+       "certificate p.2 (cons_ebitda)",
+       "current package p.1"
+      ]
+     },
+     {
+      "component": "lev_ratio",
+      "cause": "period_restatement_mismatch",
+      "explanation": "The leverage ratio gap (4.1501 vs 4.05) comes from the higher EBITDA in the certificate's denominator. It is a downstream effect of the same restatement, and no separate debt discrepancy was flagged.",
+      "citations": [
+       "certificate p.3 (lev_ratio)",
+       "certificate p.2"
+      ]
+     }
+    ]
+   },
+   "reason": "The 1,500 gap is explained by a restated Q1 2025 operating income, and the other two gaps follow from it."
+  }
+ ],
+ "findings": [
+  {
+   "component": "ebitda_pre",
+   "cause": "period_restatement_mismatch",
+   "explanation": "Q1 2025 (2025-03-31) operating income is 10,200 in the current package and was 11,700 in the prior package, a change of -1,500. The certificate's EBITDA pre-add-backs is 1,500 higher than the statement-based figure (59,400 vs 57,900). That matches the restated amount, so the certificate appears to use the prior-package figure.",
+   "citations": [
+    "current package p.1 (operating_income Q1 2025)",
+    "certificate p.2 (ebitda_pre)"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "cons_ebitda",
+   "cause": "period_restatement_mismatch",
+   "explanation": "The 1,500 gap in Consolidated EBITDA (63,300 vs 64,800) equals the ebitda_pre gap. The add-backs therefore appear to agree, and the difference is carried through from the restated Q1 2025 operating income.",
+   "citations": [
+    "certificate p.2 (cons_ebitda)",
+    "current package p.1"
+   ],
+   "source": "investigator"
+  },
+  {
+   "component": "lev_ratio",
+   "cause": "period_restatement_mismatch",
+   "explanation": "The leverage ratio gap (4.1501 vs 4.05) comes from the higher EBITDA in the certificate's denominator. It is a downstream effect of the same restatement, and no separate debt discrepancy was flagged.",
+   "citations": [
+    "certificate p.3 (lev_ratio)",
+    "certificate p.2"
+   ],
+   "source": "investigator"
+  }
+ ],
+ "rule_causes": [
+  "period_restatement_mismatch"
+ ],
+ "rule_steps": 3,
+ "same_causes_as_rule": true,
+ "model_calls": 4,
+ "wall_seconds": 19.7,
+ "cost_usd_list_equivalent": 0.0411
+}
