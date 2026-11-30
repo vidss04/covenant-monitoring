@@ -183,20 +183,20 @@ s.addNotes("The assignment's eight governance questions, condensed. Point out th
 
 // 7 demo divider
 s = slide("SECTION", "Demo");
-T(s, "Live demo: Apex Industrial, Q3 2025");
-[["1", "Certificate", "Borrower certifies 4.08x against 4.50x and ticks 'compliant'; every figure tied to its page"],
- ["2", "Agreement graph", "First Amendment set 4.25x from 30 Jun 2025; a date rule picks the governing version"],
- ["3", "Engine", "15% add-back cap: $9.0m claimed, $6.0m permitted; 4.35x vs 4.25x, BREACH"],
- ["4", "Investigator", "Three read-only calls; proposes 'add-back over cap' with citations"],
- ["5", "Authority gate", "Analyst accepts; PM refused (breach is the committee's); committee signs"],
- ["6", "Memory, Q4 2025", "Graph reused (0 to review); 'over cap' tested first; status unchanged"]].forEach(([k, h, d], i) => {
+T(s, "Live demo: the working prototype");
+[["1", "Upload", "Apex Industrial's Q3 2025 financials and certificate; borrower and period read from the certificate"],
+ ["2", "Result", "Certificate: 4.08x vs 4.50x, compliant. System: BREACH, 4.35x vs 4.25x"],
+ ["3", "Why", "Graph + date rule pick the amended 4.25x; 15% cap cuts $9.0m of add-backs to $6.0m"],
+ ["4", "Investigator", "Read-only tools; proposes 'add-back over cap' with the certificate page"],
+ ["5", "Decide", "Analyst accepts; analyst's signature refused; credit committee signs"],
+ ["6", "Audit and what-if", "Hash-chained log and memory update; edit the package and re-run"]].forEach(([k, h, d], i) => {
   const y = 1.75 + i * 0.82;
   s.addShape(pres.shapes.OVAL, { x: 0.8, y, w: 0.6, h: 0.6, fill: { color: C.accent2 }, line: { color: C.accent2 }, objectName: `o${++n}` });
   tx(s, k, { x: 0.8, y, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
   tx(s, h, { x: 1.65, y: y - 0.02, w: 2.6, h: 0.65, fontSize: 18, bold: true, color: C.background1, valign: "middle" });
   tx(s, d, { x: 4.3, y: y - 0.02, w: 8.2, h: 0.65, fontSize: 15, color: C.background2, valign: "middle" });
 });
-s.addNotes("Run make demo-site (streamlit run app/demo_app.py) and click through the six steps; script and click order in docs/demo_2min.md (about 2 minutes). Backups: python demo.py in a terminal, the approval screen (make app), and the next slide.");
+s.addNotes("Run make prototype (streamlit run app/prototype.py) and upload demo_files/Apex_2025-09-30_financials.pdf and _certificate.pdf. Script and click order in docs/demo_2min.md (about 2 minutes). Backups: python demo.py in a terminal, the one-case walkthrough (make demo-site), and the next slide.");
 
 // 8 walkthrough
 s = slide("CONTENT", "Demo");
@@ -391,7 +391,7 @@ s.addNotes("Close on the three ideas. Then hand to Q&A.");
 s = slide("DARK_TITLE", "Close");
 T(s, "Questions");
 s.addText([{ text: "Code, data, tests and evaluation: github.com/vidss04/covenant-monitoring", options: { breakLine: true } },
-  { text: "make test · make eval · make demo-site · make app", options: { fontSize: 14 } }], { placeholder: "body" });
+  { text: "make test · make eval · make prototype · make app", options: { fontSize: 14 } }], { placeholder: "body" });
 s.addNotes("Likely questions: why not let the LLM compute (it cannot be validated like code); how the graph is reviewed at scale (review only changed sections); what happens on an equity cure (recorded, not simulated yet).");
 
 (async () => {

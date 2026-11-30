@@ -43,7 +43,9 @@ make test      # 56 unit tests: engine vs answer key, version resolution, inject
 make eval      # full evaluation -> results/metrics.json, results/eval_report.md, results/figures/*.png
 make demo      # scripted terminal demo (4 scenes)
 make app       # Streamlit approval screen  (streamlit run app/approval_app.py)
-make demo-site # two-minute walkthrough page for one case (streamlit run app/demo_app.py); script in docs/demo_2min.md
+make prototype # working prototype: upload a package, see the result, decide in a role (streamlit run app/prototype.py)
+               # sample uploads in demo_files/; two-minute script in docs/demo_2min.md
+make demo-site # one-case walkthrough page (streamlit run app/demo_app.py)
 ```
 
 Optional LLM backends. By default they call the Claude Code CLI (`claude -p`, structured JSON output, all tools off),
@@ -74,7 +76,10 @@ python -m eval.llm_baseline     # single-prompt LLM baseline + Claude investigat
 | `cov/pipeline.py` | Orchestration (Generate → Verify → Constrain → Decide → Gate → Record) |
 | `cov/retrieval.py` | KG retrieval vs chunk-retrieval baseline |
 | `app/approval_app.py` | Streamlit analyst / approver screen |
-| `app/demo_app.py` | Two-minute research-prototype walkthrough of one case (Apex Q3 2025), including memory |
+| `app/prototype.py` | Working prototype: upload financials + certificate, full pipeline, role-based decisions, audit log, memory, reference data, test-package builder |
+| `app/package_builder.py` | Builds edited borrower packages (PDFs) for what-if tests |
+| `app/demo_app.py` | One-case walkthrough (Apex Q3 2025), including memory |
+| `demo_files/` | Upload-ready sample packages |
 | `datagen/` | Synthetic data specification and generator (answer key computed independently of the engine) |
 | `eval/` | Evaluation harness, memory replay (`eval/memory_eval.py`), diagrams and LLM baselines |
 | `results/graphs/` | The agreement knowledge graph for each borrower (node-link JSON) |

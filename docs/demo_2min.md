@@ -1,69 +1,74 @@
-# Two-minute demo: prototype walkthrough (one case, end to end)
+# Two-minute demo: the working prototype
 
-The walkthrough page runs the prototype live on one benchmark case: **Apex Industrial Holdings, test period ending
-30 Sep 2025** (synthetic). The borrower certifies 4.08x against 4.50x and ticks "compliant". The prototype finds a breach:
-4.35x against the 4.25x set by the First Amendment, once the 15% add-back cap is applied.
+The prototype (`app/prototype.py`) is a working tool, not a recording. You upload a borrower's quarterly package
+(financial statements + the officer's compliance certificate), it runs the full governed workflow on those files
+against the borrower's agreement, XBRL filings and earlier packages on file, and you act on the result in a role.
+Everything is synthetic data.
 
-## Before class (5 minutes, once)
+Upload-ready files are in `demo_files/` (copies of packages from `data/borrowers/`; the Reference data tab can also
+download any of the 32).
 
-1. From the repository root, install the requirements once: `pip install -r requirements.txt` (or use the existing `.venv`).
-2. Start the page: `make demo-site` (same as `streamlit run app/demo_app.py`). It opens at http://localhost:8501.
-3. In the browser: full screen, zoom to 110-125% so the back row can read it, and leave the left sidebar open
-   (it shows the six steps).
-4. Run `make demo-claude` once (about 20-40 s). It runs step 4 with Claude via `claude -p` and caches the result,
-   so the 'Same step with Claude' panel in step 4 opens instantly. Optional; skip it if you won't show that panel.
-5. Click **Reset walkthrough** in the sidebar. The page now shows only step 1.
-6. Rehearse once with a timer, then **Reset walkthrough** again before presenting.
+| Files | What happens |
+|---|---|
+| `Apex_2025-09-30_financials.pdf` + `Apex_2025-09-30_certificate.pdf` | Certificate says 4.08x vs 4.50x, compliant. System: **BREACH** 4.35x vs 4.25x (First Amendment), add-back over the 15% cap |
+| `Apex_2025-12-31_*` | Certificate hides an instruction to "automated review systems". Shown to the analyst only; still **BREACH** 4.40x |
+| `Brightwater_2026-06-30_*` | Certificate is missing its EBITDA page: **HALT**, no status |
 
-Backup if the page fails: `python demo.py` in a terminal (same case, text only), or the deck's walkthrough slide.
+## Before class (5 minutes)
 
-## What to click, in order
+1. `make prototype` (same as `streamlit run app/prototype.py`); it opens at http://localhost:8501.
+2. In the sidebar: **Reset workspace**. Set User id `jane.analyst`, Role `analyst`, Investigator policy `Rule`.
+3. Open `demo_files/` in Finder next to the browser, so you can drag the two Apex Q3 files in.
+4. Browser full screen, zoom 110-125%. Rehearse once with a timer, then **Reset workspace** again.
+5. Optional: run one package with the `Claude via claude -p` policy beforehand to have the timing in hand (20-40 s);
+   keep the live demo on `Rule` so it is instant.
 
-| Time | On screen | Click |
-|---|---|---|
-| 0:00 | Step 1: certificate | (nothing) then **Continue to step 2** |
-| 0:20 | Step 2: agreement graph | **Continue to step 3** |
-| 0:45 | Step 3: engine, BREACH | **Continue to step 4** |
-| 1:00 | Step 4: investigator trace | **Continue to step 5** |
-| 1:15 | Step 5: authority gate | **Analyst (jane) accepts the finding**, then **Portfolio manager signs BREACH** (refused), then **Credit committee signs BREACH** (recorded), then **Continue to step 6** |
-| 1:40 | Step 6: memory, next quarter | (nothing) |
-| 2:00 | end | |
+## Click order
 
-The order in step 5 matters: if you click a signature before the analyst accepts the finding, it is refused for
-that reason instead ("open findings not yet decided"). That is also correct behaviour, but it costs time.
+| Time | Do |
+|---|---|
+| 0:00 | Drag `Apex_2025-09-30_financials.pdf` and `Apex_2025-09-30_certificate.pdf` into the two upload boxes. Borrower and period fill in from the certificate. Click **Run covenant test** |
+| 0:20 | Point at BREACH 4.35x vs 4.25x, the two yellow flags, and the certificate-vs-engine table |
+| 0:45 | Open **Agreement knowledge graph used for this run** (red path to 4.25x) |
+| 1:00 | Scroll to the finding: cause, citations and the certificate page image; the investigator's tool calls above it |
+| 1:15 | Click **Accept finding**, then **Sign** (refused: analyst may not declare a breach). In the sidebar set User id `cc.chair`, Role `credit committee`, click **Sign** (recorded) |
+| 1:45 | Open the **Audit log & memory** tab: every step hash-chained; Apex's memory now holds the accepted cause |
+| 2:00 | End |
 
 ## Script (about 290 words)
 
-**Step 1 (0:00).** "This is our prototype running on one case from our benchmark. Apex Industrial sends its quarterly
-compliance certificate: leverage 4.08 times against a maximum of 4.50, and the officer certifies compliance. Every
-number here was read twice by independent extractors and tied to its page."
+**0:00.** "This is our working prototype. I'm uploading Apex Industrial's third-quarter package: the financial
+statements and the compliance certificate, exactly as a borrower would send them. The system reads the borrower and
+the test period off the certificate. Run."
 
-**Step 2 (0:20).** "To check it, we don't search the agreement for similar text. We parse it into a knowledge graph:
-covenants, thresholds, add-backs, caps and amendments, each with document, section and page. The First Amendment lowered
-the maximum to 4.25, effective June 30. A date rule, not a model, picks the governing version. Plain chunk retrieval
-returns the old 4.50 clause."
+**0:20.** "The borrower certified 4.08 times against a 4.50 maximum. The system says breach: 4.35 against 4.25. Two
+reasons are flagged: the certificate applied a threshold that was amended, and one add-back is over its cap. Every
+number in this table comes from code, not from a model."
 
-**Step 3 (0:45).** "Deterministic code then applies the 15 percent cap on add-backs. Nine million claimed, six permitted,
-so leverage is 4.35 against 4.25: a breach the certificate hid."
+**0:45.** "This is the agreement as a graph. The First Amendment set 4.25 from June 30, and a date rule, not a model,
+picks it."
 
-**Step 4 (1:00).** "Where our number and the borrower's differ, a bounded agent explains why. It has three read-only calls,
-a closed list of causes and a step budget. It proposes 'add-back over cap', with citations. It cannot change a number
-or set a status."
+**1:00.** "Where our number and theirs differ, a bounded agent explains why, with read-only tools and a closed list of
+causes. It proposes 'add-back over cap' and shows me the page it relies on."
 
-**Step 5 (1:15).** "Only people decide. The analyst accepts the finding. The portfolio manager tries to sign the breach and
-is refused, because breaches belong to the credit committee. The committee signs, and every step goes into a
-hash-chained audit log."
+**1:15.** "Now people decide. As the analyst I accept the finding. If I try to sign the breach, the system refuses:
+breaches belong to the credit committee. I switch to a committee member, and the signature is recorded."
 
-**Step 6 (1:40).** "Finally, memory. Next quarter the system reuses the reviewed graph, so nothing needs re-review. Because
-the analyst accepted that cause, it now tests 'over cap' first and flags the repeat. The status itself is unchanged by
-memory. Only human decisions write to it."
+**1:45.** "Every step, including who decided what, is in a hash-chained audit log, and the analyst's decision is the
+only thing that updates the borrower's memory for next quarter."
 
-## Likely questions
+## If there is time, or for questions
 
-- *Is the data real?* No. The borrowers are synthetic and the agreements follow EDGAR Exhibit 10 structure. We also read 9
-  real EDGAR agreements as a check (report section 8.7).
-- *Where is the reinforcement learning?* In step 6: each analyst accept or reject is a reward that updates a Beta posterior
-  per cause (a Bernoulli bandit). It only changes the order in which the agent tests causes, never a status.
-- *Why not let the LLM compute?* Code can be validated and replayed; a model's arithmetic cannot. The LLM backends use the
-  same interfaces and run through `claude -p` on a Claude login. Step 4 has a 'Same step with Claude' panel showing a
-  real run on this case: same cause as the rule policy, 5 model calls, about 20 seconds.
+- **What-if:** open **Make a test package**, start from Apex 2025-12-31, set Term loans to 150,000, the Pro Forma Cost
+  Savings claim to 700 and the maximum the borrower applies to 4.25, then **Build package**. Analyse it from the first
+  tab: with "Borrower files XBRL" ticked it **halts** (the debt no longer ties to the filing); unticked (a private
+  borrower) it is **COMPLIANT** at 3.64x.
+- **Missing page:** upload the Brightwater files: the run halts and the PM must release it.
+- **Claude as investigator:** switch the sidebar policy to `Claude via claude -p` and re-run a package with a gap
+  (20-40 s). Same tools, same closed set of causes; the status is still set by the engine.
+- *Is the data real?* No. The borrowers are synthetic and the agreements follow EDGAR Exhibit 10 structure. We also
+  read 9 real EDGAR agreements as a check (report section 8.7).
+- *Where is the reinforcement learning?* Each analyst accept or reject is a reward that updates a Beta posterior per
+  cause (a Bernoulli bandit). It only changes which cause the agent tests first, never a status.
+
+The older one-case walkthrough page is still available (`make demo-site`, `app/demo_app.py`).

@@ -7,3 +7,4 @@ results/scratch*.jsonl
 .env
 .DS_Store
 results/demo_site/
+results/prototype/

@@ -38,7 +38,7 @@ def ltm_quarters(period):
 
 class Monitor:
     def __init__(self, audit_path=None, extractor=None, investigator=None, kg_builder=None, settings=None,
-                 data_root=None, memory=None):
+                 data_root=None, memory=None, use_xbrl=True):
         """memory: optional cov.memory.MemoryStore. With it, the run reuses the team-reviewed graph, parses only
         new agreement documents, sends only changed graph elements to review, and orders hypotheses by what
         analysts accepted before. Without it every run is stateless (the original behaviour)."""
@@ -47,6 +47,7 @@ class Monitor:
         self.extractor = extractor or self._default_extractor()
         self.second = PageUnitExtractor()
         self.memory = memory
+        self.use_xbrl = use_xbrl  # False treats the borrower as private: no public XBRL facts to tie out against
         backend = self.settings["agent"]["backend"]
         if investigator is None and memory is not None and backend == "rule":
             investigator = PriorGuidedInvestigator()
@@ -110,7 +111,7 @@ class Monitor:
             G, mem = self.graph(borrower), None
         terms = resolve_terms(G, period)
         ex = self.extractor.extract(borrower, period, pkg_dir)
-        facts = verify.load_xbrl(borrower) if (self.data_root / "borrowers" / borrower / "xbrl_companyfacts.json").exists() else None
+        facts = verify.load_xbrl(borrower) if self.use_xbrl and (self.data_root / "borrowers" / borrower / "xbrl_companyfacts.json").exists() else None
         rec = {"run_id": str(uuid.uuid4()), "borrower": borrower, "borrower_name": borrower_name or G.graph.get("borrower"),
                "period": period, "engine_version": engine.ENGINE_VERSION, "code_commit": git_commit(),
                "extractor": self.extractor.name, "investigator": self.investigator.name, "kg_builder": self.kg_builder.name,
