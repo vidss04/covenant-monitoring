@@ -185,19 +185,30 @@ s.addNotes("The assignment's eight governance questions, condensed. Point out th
 // 7 demo divider
 s = slide("SECTION", "Demo");
 T(s, "Live demo: the working prototype");
-[["1", "Upload", "Apex Industrial's Q3 2025 financials and certificate; borrower and period read from the certificate"],
- ["2", "Result", "Certificate: 4.08x vs 4.50x, compliant. System: BREACH, 4.35x vs 4.25x"],
- ["3", "Why", "Graph + date rule pick the amended 4.25x; 15% cap cuts $9.0m of add-backs to $6.0m"],
- ["4", "Investigator", "Read-only tools; proposes 'add-back over cap' with the certificate page"],
- ["5", "Decide", "Analyst accepts; analyst's signature refused; credit committee signs"],
- ["6", "Audit and what-if", "Hash-chained log and memory update; edit the package and re-run"]].forEach(([k, h, d], i) => {
-  const y = 1.75 + i * 0.82;
-  s.addShape(pres.shapes.OVAL, { x: 0.8, y, w: 0.6, h: 0.6, fill: { color: C.accent2 }, line: { color: C.accent2 }, objectName: `o${++n}` });
-  tx(s, k, { x: 0.8, y, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
-  tx(s, h, { x: 1.65, y: y - 0.02, w: 2.6, h: 0.65, fontSize: 18, bold: true, color: C.background1, valign: "middle" });
-  tx(s, d, { x: 4.3, y: y - 0.02, w: 8.2, h: 0.65, fontSize: 15, color: C.background2, valign: "middle" });
+const VID = path.join(ROOT, "report", "media", "demo_recording.mp4");
+const hasVid = fs.existsSync(VID);
+const steps = [["1", "Upload", "Apex Q3 2025 financials + certificate"],
+ ["2", "Result", "Certified 4.08x vs 4.50x; system: BREACH, 4.35x vs 4.25x"],
+ ["3", "Why", "Date rule: amended 4.25x; 15% cap: $9.0m to $6.0m"],
+ ["4", "Investigator", "Read-only tools: 'add-back over cap', with the page"],
+ ["5", "Decide", "Analyst accepts; their signature refused; committee signs"],
+ ["6", "Audit", "Hash-chained log; memory updates"]];
+steps.forEach(([k, h, d], i) => {
+  const y = 1.7 + i * 0.82;
+  const W = hasVid ? 4.2 : 10.9;
+  s.addShape(pres.shapes.OVAL, { x: 0.7, y: y + 0.04, w: 0.5, h: 0.5, fill: { color: C.accent2 }, line: { color: C.accent2 }, objectName: `o${++n}` });
+  tx(s, k, { x: 0.7, y: y + 0.04, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0 });
+  tx(s, h, { x: 1.4, y: y - 0.04, w: W, h: 0.32, fontSize: 15, bold: true, color: C.background1, valign: "top", margin: 0 });
+  tx(s, d, { x: 1.4, y: y + 0.27, w: W, h: 0.5, fontSize: 12, color: C.background2, valign: "top", margin: 0 });
 });
-s.addNotes("Run make prototype (streamlit run app/prototype.py) and upload demo_files/Apex_2025-09-30_financials.pdf and _certificate.pdf. Script and click order in docs/demo_2min.md (about 2 minutes). Backups: python demo.py in a terminal, the one-case walkthrough (make demo-site), and the next slide.");
+if (hasVid) {  // recorded run of the same demo, playable on this slide
+  const poster = VID + ".png";
+  s.addMedia({ type: "video", path: VID, x: 5.75, y: 1.75, w: 7.0, h: 3.94, objectName: "demoVideo",
+    ...(fs.existsSync(poster) ? { cover: "data:image/png;base64," + fs.readFileSync(poster).toString("base64") } : {}) });
+  tx(s, "Recorded run of this demo (1:38). Play it if the live prototype is unavailable.",
+    { x: 5.75, y: 5.75, w: 7.0, h: 0.4, fontSize: 12, italic: true, color: C.background2, margin: 0 });
+}
+s.addNotes("Live: open https://covenant-monitoring-gold.vercel.app (or make prototype), Reset workspace, upload demo_files/Apex_2025-09-30_financials.pdf and _certificate.pdf. Script and click order in docs/demo_90s.md. If the live prototype is unavailable, play the video on this slide from 0:20 to about 0:50 (result and graph) and narrate, or go to the next slide.");
 
 // 8 walkthrough
 s = slide("CONTENT", "Demo");
@@ -394,17 +405,6 @@ T(s, "Questions");
 s.addText([{ text: "Code, data, tests and evaluation: github.com/vidss04/covenant-monitoring", options: { breakLine: true } },
   { text: "make test · make eval · make prototype · make app", options: { fontSize: 14 } }], { placeholder: "body" });
 s.addNotes("Likely questions: why not let the LLM compute (it cannot be validated like code); how the graph is reviewed at scale (review only changed sections); what happens on an equity cure (recorded, not simulated yet).");
-
-// appendix: recorded demo (backup); not in the run of show, so slide numbers above stay the same
-const VID = path.join(ROOT, "report", "media", "demo_recording.mp4");
-if (fs.existsSync(VID)) {
-  s = slide("CONTENT", "Appendix");
-  T(s, "Appendix: recorded demo (backup)");
-  const poster = VID + ".png";
-  s.addMedia({ type: "video", path: VID, x: 1.67, y: 1.3, w: 10.0, h: 5.625, objectName: "demoVideo",
-    ...(fs.existsSync(poster) ? { cover: "data:image/png;base64," + fs.readFileSync(poster).toString("base64") } : {}) });
-  s.addNotes("Backup only, if the live prototype is unavailable. The recording is 1:38, longer than the demo slot, so play the first part or go straight to slide 10.");
-}
 
 (async () => {
   await pres.writeFile({ fileName: OUT });

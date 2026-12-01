@@ -66,7 +66,7 @@ def current_state():
 
 def future_state():
     fig, ax = plt.subplots(figsize=(10, 6.0), dpi=200)
-    ax.set_xlim(0, 1)
+    ax.set_xlim(-0.015, 1.012)  # room for the rounded border of the edge boxes
     ax.set_ylim(0, 1)
     ax.axis("off")
     h = 0.115
