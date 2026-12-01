@@ -9,3 +9,4 @@ results/scratch*.jsonl
 results/demo_site/
 results/prototype/
 .vercel
+report/media/

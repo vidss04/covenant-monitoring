@@ -56,8 +56,9 @@ function stat(s, x, y, w, big, label, color) {
   tx(s, label, { x, y: y + 1.0, w, h: 0.8, fontSize: 14, color: C.accent5 });
 }
 function bullets(s, items, o) {
-  s.addText(items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1 } })),
-    { isTextBox: true, fontSize: 16, color: C.text1, paraSpaceAfter: 8, valign: "top", objectName: `b${++n}`, ...o });
+  // tight hanging indent: bullet close to the text, wrapped lines aligned under the text
+  s.addText(items.map((t, i) => ({ text: t, options: { bullet: { indent: 13 }, breakLine: i < items.length - 1 } })),
+    { isTextBox: true, fontSize: 16, color: C.text1, paraSpaceAfter: 6, lineSpacingMultiple: 1.05, valign: "top", objectName: `b${++n}`, ...o });
 }
 function table(s, rows, o) {
   const hdr = rows[0].map((h) => ({ text: h, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk2 } } }));
@@ -393,6 +394,17 @@ T(s, "Questions");
 s.addText([{ text: "Code, data, tests and evaluation: github.com/vidss04/covenant-monitoring", options: { breakLine: true } },
   { text: "make test · make eval · make prototype · make app", options: { fontSize: 14 } }], { placeholder: "body" });
 s.addNotes("Likely questions: why not let the LLM compute (it cannot be validated like code); how the graph is reviewed at scale (review only changed sections); what happens on an equity cure (recorded, not simulated yet).");
+
+// appendix: recorded demo (backup); not in the run of show, so slide numbers above stay the same
+const VID = path.join(ROOT, "report", "media", "demo_recording.mp4");
+if (fs.existsSync(VID)) {
+  s = slide("CONTENT", "Appendix");
+  T(s, "Appendix: recorded demo (backup)");
+  const poster = VID + ".png";
+  s.addMedia({ type: "video", path: VID, x: 1.67, y: 1.3, w: 10.0, h: 5.625, objectName: "demoVideo",
+    ...(fs.existsSync(poster) ? { cover: "data:image/png;base64," + fs.readFileSync(poster).toString("base64") } : {}) });
+  s.addNotes("Backup only, if the live prototype is unavailable. The recording is 1:38, longer than the demo slot, so play the first part or go straight to slide 10.");
+}
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
