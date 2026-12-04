@@ -10,3 +10,5 @@ results/demo_site/
 results/prototype/
 .vercel
 report/media/
+report/node_modules/
+report/package-lock.json
