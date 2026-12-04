@@ -232,7 +232,7 @@ def main():
         "system": {"confusion": confusion(sys_pairs), **breach_stats(sys_pairs)},
         "baseline_certificate_trust": {"confusion": confusion(collapse(cert_pairs)), **breach_stats(cert_pairs)},
         "baseline_stale_spreadsheet": {"confusion": confusion(sheet_pairs), **breach_stats(sheet_pairs)},
-        "baseline_single_prompt_llm": "not part of the offline evaluation - run python -m eval.llm_baseline (Claude login or ANTHROPIC_API_KEY); recorded Claude investigator runs are in recorded_runs/",
+        "baseline_single_prompt_llm": "run separately (needs Claude): python -m eval.llm_baseline single, then python -m eval.score_llm_baseline -> results/llm_baseline_summary.json; recorded Claude investigator runs are in recorded_runs/",
     }
 
     # discrepancy detection and cause classification

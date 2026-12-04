@@ -36,6 +36,9 @@ credit agreement ──► knowledge graph ──► governing version by effect
 Definition retrieval, 47 labelled multi-hop questions: knowledge graph + effective-date rule 100% vs chunk retrieval (TF-IDF top-3) 53%.
 Seeded discrepancy causes identified 8/8; prompt-injection tests 2/2; failure tests 8/8; adversarial memo insertions blocked 32/32.
 All 4 breaches were preceded by an early-warning flag 1-2 quarters earlier (16 of 28 quarters flagged, so treat it as a watch signal).
+Single-prompt LLM baseline (B3, claude-sonnet-5-5, whole agreement + statements + certificate in one prompt): 30/32, 4/4 breaches,
+0 false breaches, but a status in 2 of 4 should-halt quarters, including 5.07x vs a true 4.62x when a certificate page was missing
+(`python -m eval.score_llm_baseline`, results/llm_baseline_summary.json).
 Claude investigator (claude-sonnet-5-5 via `claude -p`, recorded in `recorded_runs/`): same cause as the rule policy on 7/7
 investigated quarters, 3-6 model calls and about $0.04 per case.
 Borrower memory (calendar-order replay, simulated reviewer and analyst): statuses identical with memory on and off (32/32);
