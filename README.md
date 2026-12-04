@@ -10,7 +10,7 @@ Quarterly covenant compliance and early-warning monitoring at a middle-market di
 
 | What | Where |
 |---|---|
-| Final report (Word + PDF; 14-page body, 12 pt, appendices A-H) | [`report/MGT8803_Final_Report_Covenant_Monitoring.docx`](report/MGT8803_Final_Report_Covenant_Monitoring.docx) · [`.pdf`](report/MGT8803_Final_Report_Covenant_Monitoring.pdf) |
+| Final report | [`report/MGT8803_Final_Report_Covenant_Monitoring.docx`](report/MGT8803_Final_Report_Covenant_Monitoring.docx) · [`.pdf`](report/MGT8803_Final_Report_Covenant_Monitoring.pdf) |
 | Final presentation (as presented) | [`report/MGT8803_Final_Presentation_Covenant_Monitoring.pptx`](report/MGT8803_Final_Presentation_Covenant_Monitoring.pptx) · [`.pdf`](report/MGT8803_Final_Presentation_Covenant_Monitoring.pdf) |
 | Working prototype (live-demo app) | `make prototype` ([`app/prototype.py`](app/prototype.py)); hosted at https://covenant-monitoring-gold.vercel.app |
 | Evaluation outputs behind every number in the report | [`results/metrics.json`](results/metrics.json), [`results/eval_report.md`](results/eval_report.md), [`recorded_runs/`](recorded_runs/) |
