@@ -1,0 +1,7 @@
+{
+  "name": "covenant-monitoring-report",
+  "private": true,
+  "description": "Builds the final report and deck from results/ (node build_report.js, node build_deck.js)",
+  "scripts": { "report": "node build_report.js", "deck": "node build_deck.js" },
+  "dependencies": { "docx": "^9.5.0", "pptxgenjs": "^3.12.0" }
+}

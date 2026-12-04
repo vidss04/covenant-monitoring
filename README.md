@@ -6,6 +6,16 @@ Vivan Jain · Srivant Vishnuvajjala · Vidhi Chaturvedi · Manasi Prasad
 Quarterly covenant compliance and early-warning monitoring at a middle-market direct lender, redesigned so that
 **models propose, deterministic code computes and verifies, and named people decide.**
 
+## Submission contents
+
+| What | Where |
+|---|---|
+| Final report (Word + PDF; 14-page body, 12 pt, appendices A-H) | [`report/MGT8803_Final_Report_Covenant_Monitoring.docx`](report/MGT8803_Final_Report_Covenant_Monitoring.docx) · [`.pdf`](report/MGT8803_Final_Report_Covenant_Monitoring.pdf) |
+| Final presentation (as presented) | [`report/MGT8803_Final_Presentation_Covenant_Monitoring.pptx`](report/MGT8803_Final_Presentation_Covenant_Monitoring.pptx) · [`.pdf`](report/MGT8803_Final_Presentation_Covenant_Monitoring.pdf) |
+| Working prototype (live-demo app) | `make prototype` ([`app/prototype.py`](app/prototype.py)); hosted at https://covenant-monitoring-gold.vercel.app |
+| Evaluation outputs behind every number in the report | [`results/metrics.json`](results/metrics.json), [`results/eval_report.md`](results/eval_report.md), [`recorded_runs/`](recorded_runs/) |
+| Reproduce | `pip install -r requirements.txt && make test && make eval` (about 30 s, offline, deterministic) |
+
 ```
 borrower package ──► extraction (typed, page-cited) ──► verification (XBRL, prior packages, statements, arithmetic)
 credit agreement ──► knowledge graph ──► governing version by effective date (halt if undeterminable)
@@ -26,6 +36,8 @@ credit agreement ──► knowledge graph ──► governing version by effect
 Definition retrieval, 47 labelled multi-hop questions: knowledge graph + effective-date rule 100% vs chunk retrieval (TF-IDF top-3) 53%.
 Seeded discrepancy causes identified 8/8; prompt-injection tests 2/2; failure tests 8/8; adversarial memo insertions blocked 32/32.
 All 4 breaches were preceded by an early-warning flag 1-2 quarters earlier (16 of 28 quarters flagged, so treat it as a watch signal).
+Claude investigator (claude-sonnet-5-5 via `claude -p`, recorded in `recorded_runs/`): same cause as the rule policy on 7/7
+investigated quarters, 3-6 model calls and about $0.04 per case.
 Borrower memory (calendar-order replay, simulated reviewer and analyst): statuses identical with memory on and off (32/32);
 graph elements sent for review 671 → 91; a reviewer's graph correction made once instead of re-made every quarter.
 Full per-case table: `results/eval_report.md`.
@@ -48,6 +60,7 @@ make app       # Streamlit approval screen  (streamlit run app/approval_app.py)
 make prototype # working prototype: upload a package, see the result, decide in a role (streamlit run app/prototype.py)
                # sample uploads in demo_files/; two-minute script in docs/demo_2min.md
 make demo-site # one-case walkthrough page (streamlit run app/demo_app.py)
+make report    # rebuild the final report .docx from results/ (needs Node; runs npm install in report/)
 ```
 
 Hosted prototype: https://covenant-monitoring-gold.vercel.app (Vercel container service, Beta; `Dockerfile`,
@@ -91,9 +104,12 @@ python -m eval.llm_baseline     # single-prompt LLM baseline + Claude investigat
 | `eval/` | Evaluation harness, memory replay (`eval/memory_eval.py`), diagrams and LLM baselines |
 | `results/graphs/` | The agreement knowledge graph for each borrower (node-link JSON) |
 | `scripts/fetch_edgar.py` | EDGAR / XBRL fetcher for the real-filing borrower screen |
+| `scripts/screenshot_prototype.py` | Re-captures the prototype screenshots in report Appendix A |
+| `data_real/` | Real-filing check: EDGAR search results and draft covenant labels for 9 agreements (report Section 8.6) |
+| `recorded_runs/` | Claude investigator runs recorded with `claude -p` (inputs hashed, full traces, cost and latency) |
 | `config/settings.json` | Tolerances, step budget, authority matrix (never in prompts) |
 | `docs/` | Data notes, demo script, timing protocol |
-| `report/` | Final report (.docx), presentation (.pptx) and the scripts that build them from `results/` (`python -m report.prep_report_inputs`, then `node report/build_report.js` / `node report/build_deck.js`) |
+| `report/` | Final report (.docx/.pdf), presentation (.pptx/.pdf) and the scripts that build them from `results/` (`python -m report.prep_report_inputs`, then `make report`; the deck builder needs the pptx theme skill, so the presented .pptx is committed) |
 
 ## Data
 

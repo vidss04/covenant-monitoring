@@ -1,4 +1,4 @@
-.PHONY: data test eval demo app prototype demo-site demo-claude record-claude all
+.PHONY: data test eval demo app prototype demo-site demo-claude record-claude report all
 data:
 	python -m datagen.generate
 test:
@@ -18,3 +18,5 @@ demo-claude:
 record-claude:
 	python -m app.record_claude_runs
 all: data test eval
+report:
+	cd report && npm install --silent && node build_report.js
