@@ -46,7 +46,7 @@ Full per-case table: `results/eval_report.md`.
 so extraction and graph parsing are near-perfect by construction. What the numbers do show is that the controls behave
 as designed on every seeded failure type. See report Section 10.
 
-**New here? Read [docs/HOW_TO_USE.md](docs/HOW_TO_USE.md) (one page).** Hosted prototype: https://covenant-monitoring-gold.vercel.app
+**[docs/HOW_TO_USE.md](docs/HOW_TO_USE.md) (one page).** Hosted prototype: https://covenant-monitoring-gold.vercel.app
 
 ## Quick start
 
