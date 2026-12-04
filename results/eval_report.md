@@ -382,7 +382,7 @@ Generated 2026-11-30T19:21:04Z. Data: synthetic (see data/README.md). Backends: 
    "exact_status_match": 23,
    "n": 32
   },
-  "baseline_single_prompt_llm": "not part of the offline evaluation - run python -m eval.llm_baseline (Claude login or ANTHROPIC_API_KEY); recorded Claude investigator runs are in recorded_runs/"
+  "baseline_single_prompt_llm": "run separately (needs Claude): python -m eval.llm_baseline single, then python -m eval.score_llm_baseline -> results/llm_baseline_summary.json; recorded Claude investigator runs are in recorded_runs/"
  },
  "discrepancy": {
   "seeded": 8,
